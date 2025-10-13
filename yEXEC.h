@@ -52,10 +52,11 @@
 #include <ySTR_solo.h>
 
 
-typedef long   long      llong;
-typedef const  int       cint;
-typedef const  long      clong;
-typedef const  char      cchar;
+typedef unsigned long long  ullong;
+typedef long   long         llong;
+typedef const  int          cint;
+typedef const  long         clong;
+typedef const  char         cchar;
 
 typedef struct passwd    tPASSWD;
 typedef struct spwd      tSHADOW;
@@ -83,34 +84,10 @@ typedef struct spwd      tSHADOW;
 #define     YEXEC_FORK     'y'
 #define     YEXEC_REPLACE  '-'
 
-#define     YEXEC_ALREADY  'A'
-#define     YEXEC_NOSUCH   '#'
-#define     YEXEC_RUNNING  'r'
-#define     YEXEC_KILLED   'T'
-#define     YEXEC_SEGV     'M'
-#define     YEXEC_USER     'H'
-#define     YEXEC_LIMIT    'L'
-#define     YEXEC_NOTREAL  '?'
-#define     YEXEC_DIED     'd'
-#define     YEXEC_ERROR    'e'
-#define     YEXEC_NORMAL   'n'
-#define     YEXEC_FAILURE  'F'
-#define     YEXEC_WARNING  'w'
-
-#define     YEXEC_NOCHMOD  '{'
-#define     YEXEC_BADLOG   '|'
-#define     YEXEC_NOTEXEC  '}'
-#define     YEXEC_NOPERM   '~'
-
 #define     YEXEC_OVER     'O'
 #define     YEXEC_CPU      'C'
 #define     YEXEC_DISK     'D'
 #define     YEXEC_NET      'N'
-
-#define     YEXEC_BADDS    "#?{|}~"
-#define     YEXEC_BOOMS    "MHLde"
-#define     YEXEC_KILLS    "T"
-#define     YEXEC_FAILS    "Fw"
 
 #define     YEXEC_GRACEFUL 'g'
 #define     YEXEC_VIOLENT  'k'
@@ -217,11 +194,16 @@ char        yEXEC_sigsoft           (void);
 
 
 
-
-
-
-
-
+/*===[[ yEXEC_show.c ]]=======================================================*/
+/*········· ´······················ ´·········································*/
+char*       yEXEC_dur               (ullong a_dur, char c_fmt);
+char*       yEXEC_age               (ullong a_epoch, char c_fmt);
+char*       yEXEC_ager              (ullong a_beg, ullong a_end, char c_fmt);
+/*········· ´······················ ´·········································*/
+char        yEXEC_unage             (char a_age [LEN_SHORT], ullong *r_age);
+/*········· ´······················ ´·········································*/
+char*       yEXEC_size              (ullong a_size, char c_fmt);
+/*········· ´······················ ´·········································*/
 
 
 
@@ -237,7 +219,7 @@ char        yEXEC_heartbeat_check   (char *a_file, char *a_heartbeat);
 /*---(daemon)---------------*/
 char        yEXEC_daemon            (int a_logger, int *a_rpid);
 /*---(DEPRICATED)-----------*/
-char        yEXEC_userdata          (char *a_user, int *a_uid, int *a_gid, char *a_dir, char *a_shell);
+/*> char        yEXEC_userdata          (char *a_user, int *a_uid, int *a_gid, char *a_dir, char *a_shell);   <*/
 /*---(done)-----------------*/
 
 

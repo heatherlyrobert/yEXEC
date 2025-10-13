@@ -164,70 +164,70 @@ yEXEC_heartbeat_check   (char *a_file, char *a_heartbeat)
 /*====================------------------------------------====================*/
 static void      o___INFO____________________o (void) {;}
 
-char         /*--> verify a user name ----------------------------------------*/
-yEXEC_userdata          (char *a_user, int *a_uid, int *a_gid, char *a_dir, char *a_shell)
-{
-   /*---(locals)-----------+-----+-----+-*/
-   char        rce         =  -10;
-   int         x_len       =    0;
-   int         i           =    0;
-   char       *x_valid     = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-   tPASSWD    *x_pass      = NULL;
-   /*---(header)-------------------------*/
-   DEBUG_YEXEC  yLOG_enter   (__FUNCTION__);
-   /*---(default save backs)-------------*/
-   if (a_uid   != NULL)  *a_uid = -1;
-   if (a_gid   != NULL)  *a_gid = -1;
-   if (a_dir   != NULL)  strcpy (a_dir, "");
-   if (a_shell != NULL)  strcpy (a_shell, "");
-   /*---(defense)------------------------*/
-   DEBUG_YEXEC  yLOG_point   ("a_user"    , a_user);
-   --rce;  if (a_user == NULL) {
-      DEBUG_YEXEC  yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   DEBUG_YEXEC  yLOG_info    ("a_user"    , a_user);
-   /*---(check length)-------------------*/
-   x_len = strlen (a_user);
-   DEBUG_YEXEC  yLOG_value   ("x_len"     , x_len);
-   DEBUG_YEXEC  yLOG_value   ("min"       , 3);
-   --rce;  if (x_len <=  3) {
-      DEBUG_YEXEC  yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   DEBUG_YEXEC  yLOG_value   ("max"       , LEN_USER);
-   --rce;  if (x_len >= LEN_USER) {
-      DEBUG_YEXEC  yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   /*---(check letters)------------------*/
-   --rce;  for (i = 0; i < x_len; ++i) {
-      if (strchr (x_valid, a_user [i]) != NULL)  continue;
-      DEBUG_YEXEC  yLOG_value   ("position"  , i);
-      DEBUG_YEXEC  yLOG_char    ("illegal"   , a_user [i]);
-      DEBUG_YEXEC  yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   /*---(check validity)-----------------*/
-   x_pass    = getpwnam (a_user);
-   DEBUG_YEXEC  yLOG_point   ("x_pass"    , x_pass);
-   --rce;  if (x_pass == NULL) {
-      DEBUG_YEXEC  yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   /*---(save)---------------------------*/
-   DEBUG_YEXEC  yLOG_value   ("uid"       , x_pass->pw_uid);
-   if (a_uid   != NULL)  *a_uid = x_pass->pw_uid;
-   DEBUG_YEXEC  yLOG_value   ("gid"       , x_pass->pw_gid);
-   if (a_gid   != NULL)  *a_gid = x_pass->pw_gid;
-   DEBUG_YEXEC  yLOG_info    ("dir"       , x_pass->pw_dir);
-   if (a_dir   != NULL)  strcpy (a_dir, x_pass->pw_dir);
-   DEBUG_YEXEC  yLOG_info    ("shell"     , x_pass->pw_shell);
-   if (a_shell != NULL)  strcpy (a_shell, x_pass->pw_shell);
-   /*---(header)-------------------------*/
-   DEBUG_YEXEC  yLOG_exit    (__FUNCTION__);
-   return 0;
-}
+/*> char         /+--> verify a user name ----------------------------------------+/                 <* 
+ *> yEXEC_userdata          (char *a_user, int *a_uid, int *a_gid, char *a_dir, char *a_shell)       <* 
+ *> {                                                                                                <* 
+ *>    /+---(locals)-----------+-----+-----+-+/                                                      <* 
+ *>    char        rce         =  -10;                                                               <* 
+ *>    int         x_len       =    0;                                                               <* 
+ *>    int         i           =    0;                                                               <* 
+ *>    char       *x_valid     = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";   <* 
+ *>    tPASSWD    *x_pass      = NULL;                                                               <* 
+ *>    /+---(header)-------------------------+/                                                      <* 
+ *>    DEBUG_YEXEC  yLOG_enter   (__FUNCTION__);                                                     <* 
+ *>    /+---(default save backs)-------------+/                                                      <* 
+ *>    if (a_uid   != NULL)  *a_uid = -1;                                                            <* 
+ *>    if (a_gid   != NULL)  *a_gid = -1;                                                            <* 
+ *>    if (a_dir   != NULL)  strcpy (a_dir, "");                                                     <* 
+ *>    if (a_shell != NULL)  strcpy (a_shell, "");                                                   <* 
+ *>    /+---(defense)------------------------+/                                                      <* 
+ *>    DEBUG_YEXEC  yLOG_point   ("a_user"    , a_user);                                             <* 
+ *>    --rce;  if (a_user == NULL) {                                                                 <* 
+ *>       DEBUG_YEXEC  yLOG_exitr   (__FUNCTION__, rce);                                             <* 
+ *>       return rce;                                                                                <* 
+ *>    }                                                                                             <* 
+ *>    DEBUG_YEXEC  yLOG_info    ("a_user"    , a_user);                                             <* 
+ *>    /+---(check length)-------------------+/                                                      <* 
+ *>    x_len = strlen (a_user);                                                                      <* 
+ *>    DEBUG_YEXEC  yLOG_value   ("x_len"     , x_len);                                              <* 
+ *>    DEBUG_YEXEC  yLOG_value   ("min"       , 3);                                                  <* 
+ *>    --rce;  if (x_len <=  3) {                                                                    <* 
+ *>       DEBUG_YEXEC  yLOG_exitr   (__FUNCTION__, rce);                                             <* 
+ *>       return rce;                                                                                <* 
+ *>    }                                                                                             <* 
+ *>    DEBUG_YEXEC  yLOG_value   ("max"       , LEN_USER);                                           <* 
+ *>    --rce;  if (x_len >= LEN_USER) {                                                              <* 
+ *>       DEBUG_YEXEC  yLOG_exitr   (__FUNCTION__, rce);                                             <* 
+ *>       return rce;                                                                                <* 
+ *>    }                                                                                             <* 
+ *>    /+---(check letters)------------------+/                                                      <* 
+ *>    --rce;  for (i = 0; i < x_len; ++i) {                                                         <* 
+ *>       if (strchr (x_valid, a_user [i]) != NULL)  continue;                                       <* 
+ *>       DEBUG_YEXEC  yLOG_value   ("position"  , i);                                               <* 
+ *>       DEBUG_YEXEC  yLOG_char    ("illegal"   , a_user [i]);                                      <* 
+ *>       DEBUG_YEXEC  yLOG_exitr   (__FUNCTION__, rce);                                             <* 
+ *>       return rce;                                                                                <* 
+ *>    }                                                                                             <* 
+ *>    /+---(check validity)-----------------+/                                                      <* 
+ *>    x_pass    = getpwnam (a_user);                                                                <* 
+ *>    DEBUG_YEXEC  yLOG_point   ("x_pass"    , x_pass);                                             <* 
+ *>    --rce;  if (x_pass == NULL) {                                                                 <* 
+ *>       DEBUG_YEXEC  yLOG_exitr   (__FUNCTION__, rce);                                             <* 
+ *>       return rce;                                                                                <* 
+ *>    }                                                                                             <* 
+ *>    /+---(save)---------------------------+/                                                      <* 
+ *>    DEBUG_YEXEC  yLOG_value   ("uid"       , x_pass->pw_uid);                                     <* 
+ *>    if (a_uid   != NULL)  *a_uid = x_pass->pw_uid;                                                <* 
+ *>    DEBUG_YEXEC  yLOG_value   ("gid"       , x_pass->pw_gid);                                     <* 
+ *>    if (a_gid   != NULL)  *a_gid = x_pass->pw_gid;                                                <* 
+ *>    DEBUG_YEXEC  yLOG_info    ("dir"       , x_pass->pw_dir);                                     <* 
+ *>    if (a_dir   != NULL)  strcpy (a_dir, x_pass->pw_dir);                                         <* 
+ *>    DEBUG_YEXEC  yLOG_info    ("shell"     , x_pass->pw_shell);                                   <* 
+ *>    if (a_shell != NULL)  strcpy (a_shell, x_pass->pw_shell);                                     <* 
+ *>    /+---(header)-------------------------+/                                                      <* 
+ *>    DEBUG_YEXEC  yLOG_exit    (__FUNCTION__);                                                     <* 
+ *>    return 0;                                                                                     <* 
+ *> }                                                                                                <*/
 
 
 

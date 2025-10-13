@@ -82,9 +82,16 @@ char
 yexec_arg               (char *a_src)
 {
    char        rc          =    0;
+   char        rc2         =    0;
+   DEBUG_YEXEC  yLOG_enter   (__FUNCTION__);
    yURG_err_clear ();
    rc = ystrlparse (a_src, s_argw, s_argf, MAX_ARGV, &s_argc, s_argv, LEN_RECD);
-   if (rc < 0)  yURG_err ('f', "command line string was unparsable");
+   DEBUG_YEXEC  yLOG_value   ("parse"     , rc);
+   if (rc < 0) {
+      rc2 = yURG_err ('f', "command line string was unparsable");
+      DEBUG_YEXEC  yLOG_value   ("message"   , rc2);
+   }
+   DEBUG_YEXEC  yLOG_exit    (__FUNCTION__);
    return rc;
 }
 
@@ -92,9 +99,16 @@ char
 yexec_env               (char *a_src)
 {
    char        rc          =    0;
+   char        rc2         =    0;
+   DEBUG_YEXEC  yLOG_enter   (__FUNCTION__);
    yURG_err_clear ();
    rc = ystrlparse (a_src, s_envw, s_envf, MAX_ARGV, &s_envc, s_envp, LEN_RECD);
-   if (rc < 0)  yURG_err ('f', "environment description string was unparsable");
+   DEBUG_YEXEC  yLOG_value   ("parse"     , rc);
+   if (rc < 0) {
+      rc2 = yURG_err ('f', "environment description string was unparsable");
+      DEBUG_YEXEC  yLOG_value   ("message"   , rc2);
+   }
+   DEBUG_YEXEC  yLOG_exit    (__FUNCTION__);
    return rc;
 }
 
@@ -296,7 +310,7 @@ yexec__validate         (char *a_title, char *a_user, char *a_cmd, char a_shell,
       return rce;
    }
    /*---(get user information)-----------*/
-   rc = yEXEC_userdata (a_user, &s_uid, &s_gid, s_home, NULL);
+   rc = yENV_user_basics (a_user, &s_uid, &s_gid, s_home, NULL);
    DEBUG_YEXEC  yLOG_value   ("user"      , rc);
    --rce;  if (rc < 0) {
       yURG_err ('f', "run-time user %s is not registered (not allowed)", (a_user != NULL) ? a_user : "null/empty");
@@ -1078,15 +1092,15 @@ yEXEC_cpu_main          (long *a_utime, long *a_stime, long *a_idle)
    return 0;
 }
 
-char
-yEXEC_mem_main          (void)
-{
-}
+/*> char                                                                              <* 
+ *> yEXEC_mem_main          (void)                                                    <* 
+ *> {                                                                                 <* 
+ *> }                                                                                 <*/
 
-char
-yEXEC_net_main          (void)
-{
-}
+/*> char                                                                              <* 
+ *> yEXEC_net_main          (void)                                                    <* 
+ *> {                                                                                 <* 
+ *> }                                                                                 <*/
 
 
 char
@@ -1161,15 +1175,15 @@ yEXEC_mem_proc_OLD      (int a_rpid, long *a_total, long *a_text, long *a_data, 
    return 0;
 }
 
-char
-yEXEC_net_proc          (void)
-{
-}
+/*> char                                                                              <* 
+ *> yEXEC_net_proc          (void)                                                    <* 
+ *> {                                                                                 <* 
+ *> }                                                                                 <*/
 
-char
-yEXEC_tracking          (FILE *a_file, int a_rpid, char a_track)
-{
-}
+/*> char                                                                              <* 
+ *> yEXEC_tracking          (FILE *a_file, int a_rpid, char a_track)                  <* 
+ *> {                                                                                 <* 
+ *> }                                                                                 <*/
 
 
 

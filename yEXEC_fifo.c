@@ -176,84 +176,84 @@ yexec_fifo__listener    (cchar a_recd [LEN_RECD])
    return 0;
 }
 
-char
-yEXEC_fifo_listen_OLD   (char a_persist, cchar a_name [LEN_PATH], void *f_callback)
-{
-   /*---(locals)-----------+-----+-----+-*/
-   char        rce         =  -10;
-   int         rc          =    0;
-   int         x_rc        =    0;
-   char        x_recd      [LEN_RECD];
-   int         l           =    0;
-   int         c           =    0;
-   char      (*x_callback)   (cchar a_recd [LEN_RECD]);
-   /*---(header)-------------------------*/
-   DEBUG_YEXEC  yLOG_enter   (__FUNCTION__);
-   /*---(defense)------------------------*/
-   DEBUG_YEXEC  yLOG_point   ("f_callback", f_callback);
-   --rce;  if (f_callback == NULL) {
-      DEBUG_YEXEC   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   x_callback = f_callback;
-   /*---(verify fifo each time)----------*/
-   rc = yexec_fifo__verify ('-', a_name);
-   DEBUG_YEXEC  yLOG_value   ("verify"    , rc);
-   --rce;  if (rc < 0) {
-      DEBUG_YEXEC  yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   /*---(open fifo)----------------------*/
-   DEBUG_YEXEC  yLOG_value   ("s_fd"      , s_fd);
-   --rce;  if (s_fd < 0) {
-      rc = yexec_fifo__open (a_name);
-      DEBUG_YEXEC  yLOG_value   ("open"      , rc);
-      if (rc < 0) {
-         DEBUG_YEXEC  yLOG_exitr   (__FUNCTION__, rce);
-         return rce;
-      }
-   }
-   /*---(read all)-----------------------*/
-   while (1) {
-      /*---(read)---------------------------*/
-      ystrlcpy (x_recd, "", LEN_RECD);
-      l  = 0;
-      x_rc = 1;
-      while (x_rc == 1) {
-         x_rc = read (s_fd, x_recd + l, 1);
-         DEBUG_YEXEC  yLOG_complex ("read"      , "%4drc, %2dl, %3d, %c", x_rc, l, x_recd [l], ychrvisible (x_recd [l]));
-         if (x_recd [l] == '\n')  break;
-         if (x_rc == 1)  ++l;
-      }
-      /*---(callback)-----------------------*/
-      l = strlen (x_recd);
-      DEBUG_YEXEC  yLOG_value   ("l"         , l);
-      if (l > 0) {
-         if (x_recd [l - 1] == '\n')  x_recd [--l] = '\0';
-         rc = x_callback (x_recd);
-         ++c;
-         DEBUG_YEXEC   yLOG_complex ("callback"  , "%4drc, %2dc", rc, c);
-      }
-      /*---(check for end)------------------*/
-      if (x_rc <  0) {
-         DEBUG_YEXEC  yLOG_exit    (__FUNCTION__);
-         return c;
-      }
-      /*---(done)---------------------------*/
-   }
-   /*---(close)--------------------------*/
-   if (a_persist != 'y') {
-      rc = yexec_fifo__close ();
-      DEBUG_YEXEC  yLOG_value   ("close"     , rc);
-      if (rc < 0) {
-         DEBUG_YEXEC  yLOG_exitr   (__FUNCTION__, rce);
-         return rce;
-      }
-   }
-   /*---(complete)-----------------------*/
-   DEBUG_YEXEC  yLOG_exit    (__FUNCTION__);
-   return c;
-}
+/*> char                                                                                                                        <* 
+ *> yEXEC_fifo_listen_OLD   (char a_persist, cchar a_name [LEN_PATH], void *f_callback)                                         <* 
+ *> {                                                                                                                           <* 
+ *>    /+---(locals)-----------+-----+-----+-+/                                                                                 <* 
+ *>    char        rce         =  -10;                                                                                          <* 
+ *>    int         rc          =    0;                                                                                          <* 
+ *>    int         x_rc        =    0;                                                                                          <* 
+ *>    char        x_recd      [LEN_RECD];                                                                                      <* 
+ *>    int         l           =    0;                                                                                          <* 
+ *>    int         c           =    0;                                                                                          <* 
+ *>    char      (*x_callback)   (cchar a_recd [LEN_RECD]);                                                                     <* 
+ *>    /+---(header)-------------------------+/                                                                                 <* 
+ *>    DEBUG_YEXEC  yLOG_enter   (__FUNCTION__);                                                                                <* 
+ *>    /+---(defense)------------------------+/                                                                                 <* 
+ *>    DEBUG_YEXEC  yLOG_point   ("f_callback", f_callback);                                                                    <* 
+ *>    --rce;  if (f_callback == NULL) {                                                                                        <* 
+ *>       DEBUG_YEXEC   yLOG_exitr   (__FUNCTION__, rce);                                                                       <* 
+ *>       return rce;                                                                                                           <* 
+ *>    }                                                                                                                        <* 
+ *>    x_callback = f_callback;                                                                                                 <* 
+ *>    /+---(verify fifo each time)----------+/                                                                                 <* 
+ *>    rc = yexec_fifo__verify ('-', a_name);                                                                                   <* 
+ *>    DEBUG_YEXEC  yLOG_value   ("verify"    , rc);                                                                            <* 
+ *>    --rce;  if (rc < 0) {                                                                                                    <* 
+ *>       DEBUG_YEXEC  yLOG_exitr   (__FUNCTION__, rce);                                                                        <* 
+ *>       return rce;                                                                                                           <* 
+ *>    }                                                                                                                        <* 
+ *>    /+---(open fifo)----------------------+/                                                                                 <* 
+ *>    DEBUG_YEXEC  yLOG_value   ("s_fd"      , s_fd);                                                                          <* 
+ *>    --rce;  if (s_fd < 0) {                                                                                                  <* 
+ *>       rc = yexec_fifo__open (a_name);                                                                                       <* 
+ *>       DEBUG_YEXEC  yLOG_value   ("open"      , rc);                                                                         <* 
+ *>       if (rc < 0) {                                                                                                         <* 
+ *>          DEBUG_YEXEC  yLOG_exitr   (__FUNCTION__, rce);                                                                     <* 
+ *>          return rce;                                                                                                        <* 
+ *>       }                                                                                                                     <* 
+ *>    }                                                                                                                        <* 
+ *>    /+---(read all)-----------------------+/                                                                                 <* 
+ *>    while (1) {                                                                                                              <* 
+ *>       /+---(read)---------------------------+/                                                                              <* 
+ *>       ystrlcpy (x_recd, "", LEN_RECD);                                                                                      <* 
+ *>       l  = 0;                                                                                                               <* 
+ *>       x_rc = 1;                                                                                                             <* 
+ *>       while (x_rc == 1) {                                                                                                   <* 
+ *>          x_rc = read (s_fd, x_recd + l, 1);                                                                                 <* 
+ *>          DEBUG_YEXEC  yLOG_complex ("read"      , "%4drc, %2dl, %3d, %c", x_rc, l, x_recd [l], ychrvisible (x_recd [l]));   <* 
+ *>          if (x_recd [l] == '\n')  break;                                                                                    <* 
+ *>          if (x_rc == 1)  ++l;                                                                                               <* 
+ *>       }                                                                                                                     <* 
+ *>       /+---(callback)-----------------------+/                                                                              <* 
+ *>       l = strlen (x_recd);                                                                                                  <* 
+ *>       DEBUG_YEXEC  yLOG_value   ("l"         , l);                                                                          <* 
+ *>       if (l > 0) {                                                                                                          <* 
+ *>          if (x_recd [l - 1] == '\n')  x_recd [--l] = '\0';                                                                  <* 
+ *>          rc = x_callback (x_recd);                                                                                          <* 
+ *>          ++c;                                                                                                               <* 
+ *>          DEBUG_YEXEC   yLOG_complex ("callback"  , "%4drc, %2dc", rc, c);                                                   <* 
+ *>       }                                                                                                                     <* 
+ *>       /+---(check for end)------------------+/                                                                              <* 
+ *>       if (x_rc <  0) {                                                                                                      <* 
+ *>          DEBUG_YEXEC  yLOG_exit    (__FUNCTION__);                                                                          <* 
+ *>          return c;                                                                                                          <* 
+ *>       }                                                                                                                     <* 
+ *>       /+---(done)---------------------------+/                                                                              <* 
+ *>    }                                                                                                                        <* 
+ *>    /+---(close)--------------------------+/                                                                                 <* 
+ *>    if (a_persist != 'y') {                                                                                                  <* 
+ *>       rc = yexec_fifo__close ();                                                                                            <* 
+ *>       DEBUG_YEXEC  yLOG_value   ("close"     , rc);                                                                         <* 
+ *>       if (rc < 0) {                                                                                                         <* 
+ *>          DEBUG_YEXEC  yLOG_exitr   (__FUNCTION__, rce);                                                                     <* 
+ *>          return rce;                                                                                                        <* 
+ *>       }                                                                                                                     <* 
+ *>    }                                                                                                                        <* 
+ *>    /+---(complete)-----------------------+/                                                                                 <* 
+ *>    DEBUG_YEXEC  yLOG_exit    (__FUNCTION__);                                                                                <* 
+ *>    return c;                                                                                                                <* 
+ *> }                                                                                                                           <*/
 
 int
 yEXEC_fifo_listen       (char a_name [LEN_HUND], char r_recd [LEN_RECD])
