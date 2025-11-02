@@ -1,0 +1,396 @@
+/*===============================[[ beg-code ]]===============================*/
+#include    "yENV_solo.h"
+#include    "yENV_uver.h"
+#include    "yEXEC.h"
+#include    "yEXEC_priv.h"
+#include    "master.c"
+
+#include    <yUNIT_solo.h>
+#include    <ySTR_solo.h>
+#include    <yCOLOR_solo.h>
+
+
+
+char
+unit___yexec_uparse    (char a_scrp, char a_list, char a_unit)
+{
+   char        x_disp      [LEN_FULL]  = "";
+   char        x_argc      =    0;
+   char       *x_argv      [LEN_TERSE];
+
+   yUNIT_minscrpy ("yENV", "yexec_uver", "(UVER) verify argument parsing");
+   if (a_list == '!')    { yUNIT_minprcs (); return 0; }
+   if (a_unit != 0 && a_scrp != a_unit)  return 0;
+   if (a_list == 'y')                    return 0;
+
+   yUNIT_mincond  ("verify success on just a name");
+   yUNIT_minval   ("call parse"                         , yexec_uparse  ("unit_daemon"                   , &x_argc, x_argv, x_disp) ,     0);
+   yUNIT_minval   ("... count"                          , x_argc        , 1);
+   yUNIT_minstr   ("... argv [0]"                       , x_argv [0]    , "unit_daemon");
+   yUNIT_minstr   ("... show display"                   , x_disp        , "unit_daemon");
+
+   yUNIT_mincond  ("verify two arguments");
+   yUNIT_minval   ("call parse"                         , yexec_uparse  ("unit_daemon -4s"               , &x_argc, x_argv, x_disp) ,     0);
+   yUNIT_minval   ("... count"                          , x_argc        , 2);
+   yUNIT_minstr   ("... argv [0]"                       , x_argv [0]    , "unit_daemon");
+   yUNIT_minstr   ("... argv [1]"                       , x_argv [1]    , "-4s");
+   yUNIT_minstr   ("... show display"                   , x_disp        , "unit_daemon¤-4s");
+
+   yUNIT_mincond  ("verify three arguments");
+   yUNIT_minval   ("call parse"                         , yexec_uparse  ("unit_daemon -4s --color"       , &x_argc, x_argv, x_disp) ,     0);
+   yUNIT_minval   ("... count"                          , x_argc        , 3);
+   yUNIT_minstr   ("... argv [0]"                       , x_argv [0]    , "unit_daemon");
+   yUNIT_minstr   ("... argv [1]"                       , x_argv [1]    , "-4s");
+   yUNIT_minstr   ("... argv [2]"                       , x_argv [2]    , "--color");
+   yUNIT_minstr   ("... show display"                   , x_disp        , "unit_daemon¤-4s¤--color");
+
+   yUNIT_mincond  ("verify bash command");
+   yUNIT_minval   ("call parse"                         , yexec_uparse  ("bash -c \"unit_daemon -4s --color\""       , &x_argc, x_argv, x_disp) ,     0);
+   yUNIT_minval   ("... count"                          , x_argc        , 3);
+   yUNIT_minstr   ("... argv [0]"                       , x_argv [0]    , "bash");
+   yUNIT_minstr   ("... argv [1]"                       , x_argv [1]    , "-c");
+   yUNIT_minstr   ("... argv [2]"                       , x_argv [2]    , "\"unit_daemon -4s --color\"");
+   yUNIT_minstr   ("... show display"                   , x_disp        , "bash¤-c¤\"unit_daemon -4s --color\"");
+
+   yUNIT_minprcs  ();
+   return 0;
+}
+
+char
+unit___yexec_ufork     (char a_scrp, char a_list, char a_unit)
+{
+   int         x_rpid      =    0;
+   char        x_label     [LEN_LABEL] = "";
+   char        rc          =  '-';
+
+   yUNIT_minscrpy ("yENV", "yexec_uver", "(UVER) verify argument parsing");
+   if (a_list == '!')    { yUNIT_minprcs (); return 0; }
+   if (a_unit != 0 && a_scrp != a_unit)  return 0;
+   if (a_list == 'y')                    return 0;
+
+   yUNIT_mincond  ("verify success on instant call");
+   yUNIT_minval   ("call fork"                          , x_rpid = yexec_ufork ("/bin/bash -c unit_daemon_instant"                      ) ,   999);
+   yUNIT_minchr   ("call wait (fast)"                   , rc     = yexec_uwait (x_rpid, x_label)                                          , YEXEC_RUNNING);
+   yUNIT_minstr   ("... review label"                   , x_label                                                                         , "running"    );
+   yUNIT_minval   ("... sleep 0.1s"                     , usleep ( 100000)                                                                ,     0);
+   yUNIT_minchr   ("call wait"                          , rc     = yexec_uwait (x_rpid, x_label)                                          , YEXEC_NORMAL);
+   yUNIT_minstr   ("... review label"                   , x_label                                                                         , "DONE"       );
+   yUNIT_minval   ("... sleep 0.1s"                     , usleep ( 100000)                                                                ,     0);
+   yUNIT_minchr   ("call wait"                          , rc     = yexec_uwait (x_rpid, x_label)                                          , YEXEC_NOSUCH);
+   yUNIT_minstr   ("... review label"                   , x_label                                                                         , "NO_SUCH"    );
+   yUNIT_mindnoc  ();
+
+   yUNIT_mincond  ("verify success on 2s call");
+   yUNIT_minval   ("call fork"                          , x_rpid = yexec_ufork ("/bin/bash -c unit_daemon_10s"                          ) ,   999);
+   yUNIT_minchr   ("call wait (fast)"                   , rc     = yexec_uwait (x_rpid, x_label)                                          , YEXEC_RUNNING);
+   yUNIT_minstr   ("... review label"                   , x_label                                                                         , "running"    );
+   yUNIT_minval   ("... sleep 0.1s"                     , usleep ( 100000)                                                                ,     0);
+   yUNIT_minchr   ("call wait"                          , rc     = yexec_uwait (x_rpid, x_label)                                          , YEXEC_RUNNING);
+   yUNIT_minstr   ("... review label"                   , x_label                                                                         , "running"    );
+   yUNIT_minval   ("... sleep 1.5s"                     , sleep  (5)                                                                      ,     0);
+   yUNIT_minchr   ("call wait"                          , rc     = yexec_uwait (x_rpid, x_label)                                          , YEXEC_RUNNING);
+   yUNIT_minstr   ("... review label"                   , x_label                                                                         , "running"    );
+   yUNIT_minval   ("... sleep 1.0s"                     , sleep  (4)                                                                      ,     0);
+   yUNIT_minchr   ("call wait"                          , rc     = yexec_uwait (x_rpid, x_label)                                          , YEXEC_RUNNING);
+   yUNIT_minstr   ("... review label"                   , x_label                                                                         , "running"    );
+   yUNIT_minval   ("... sleep 1.0s"                     , sleep  (1)                                                                      ,     0);
+   yUNIT_minchr   ("call wait"                          , rc     = yexec_uwait (x_rpid, x_label)                                          , YEXEC_NORMAL);
+   yUNIT_minstr   ("... review label"                   , x_label                                                                         , "DONE"       );
+   yUNIT_minval   ("... sleep 0.1s"                     , usleep (100000)                                                                 ,     0);
+   yUNIT_minchr   ("call wait"                          , rc     = yexec_uwait (x_rpid, x_label)                                          , YEXEC_NOSUCH);
+   yUNIT_minstr   ("... review label"                   , x_label                                                                         , "NO_SUCH"    );
+   yUNIT_mindnoc  ();
+
+   /*> yUNIT_mincond  ("verify success on instant call");                                                                                                  <* 
+    *> yUNIT_minval   ("... call fork"                      , x_rpid = yexec_ufork ("/bin/bash -c \"unit_daemon --long\""                    ) ,   999);   <* 
+    *> sleep (1);                                                                                                                                          <* 
+    *> yUNIT_minchr   ("... call wait"                      , rc     = yexec_uwait (x_rpid, x_label)                   , YEXEC_NORMAL);                    <* 
+    *> yUNIT_mindnoc  ();                                                                                                                                  <*/
+
+   /*> yUNIT_mincond  ("verify success on 2s call");                                                                                                                              <* 
+    *> yUNIT_minval   ("... call fork"                      , x_rpid = yexec_ufork ("/bin/bash -c \"/usr/local/bin/unit_daemon --4s\" >HFIX.out 2>&1"               ) ,   999);   <* 
+    *> sleep (1);                                                                                                                                                                 <* 
+    *> yUNIT_minchr   ("... call wait"                      , rc     = yexec_uwait (x_rpid, x_label)                   , YEXEC_RUNNING);                                          <* 
+    *> sleep (1);                                                                                                                                                                 <* 
+    *> yUNIT_minchr   ("... call wait"                      , rc     = yexec_uwait (x_rpid, x_label)                   , YEXEC_RUNNING);                                          <* 
+    *> sleep (1);                                                                                                                                                                 <* 
+    *> yUNIT_minchr   ("... call wait"                      , rc     = yexec_uwait (x_rpid, x_label)                   , YEXEC_RUNNING);                                          <* 
+    *> sleep (1);                                                                                                                                                                 <* 
+    *> yUNIT_minchr   ("... call wait"                      , rc     = yexec_uwait (x_rpid, x_label)                   , YEXEC_RUNNING);                                          <* 
+    *> sleep (2);                                                                                                                                                                 <* 
+    *> yUNIT_minchr   ("... call wait"                      , rc     = yexec_uwait (x_rpid, x_label)                   , YEXEC_NORMAL);                                           <* 
+    *> yUNIT_mindnoc  ();                                                                                                                                                         <*/
+
+   yUNIT_minprcs  ();
+   return 0;
+}
+
+char
+unit___yexec_uage      (char a_scrp, char a_list, char a_unit)
+{
+   int         x_rpid      =    0;
+   char        x_label     [LEN_LABEL] = "";
+   char        rc          =  '-';
+   ullong      x_now       = time (NULL);
+
+   yUNIT_minscrpy ("yENV", "yexec_uver", "(UVER) verify relative aging");
+   if (a_list == '!')    { yUNIT_minprcs (); return 0; }
+   if (a_unit != 0 && a_scrp != a_unit)  return 0;
+   if (a_list == 'y')                    return 0;
+
+   yUNIT_mincond  ("verify zero");
+   yUNIT_minstr   ("call uage"                          , yexec_uage (x_now, (ullong) x_now                           , '·') , "·<s");
+   yUNIT_minstr   ("call uage (no spacers)"             , yexec_uage (x_now, (ullong) x_now                           , '-') , " <s");
+   yUNIT_mindnoc  ();
+
+   yUNIT_mincond  ("verify seconds");
+   yUNIT_minstr   ("call uage"                          , yexec_uage (x_now, (ullong) x_now + 1                       , '·') , "·1s");
+   yUNIT_minstr   ("call uage (no spacers)"             , yexec_uage (x_now, (ullong) x_now + 6                       , '-') , " 6s");
+   yUNIT_minstr   ("call uage (upper)"                  , yexec_uage (x_now, (ullong) x_now + 6                       , 'u') , " 6s");
+   yUNIT_minstr   ("call uage (both)"                   , yexec_uage (x_now, (ullong) x_now + 6                       , 'U') , "·6s");
+   yUNIT_minstr   ("call uage"                          , yexec_uage (x_now, (ullong) x_now + 13                      , '·') , "13s");
+   yUNIT_minstr   ("call uage"                          , yexec_uage (x_now, (ullong) x_now + 36                      , '·') , "36s");
+   yUNIT_minstr   ("call uage"                          , yexec_uage (x_now, (ullong) x_now + 48                      , '·') , "48s");
+   yUNIT_minstr   ("call uage"                          , yexec_uage (x_now, (ullong) x_now + 59                      , '·') , "59s");
+   yUNIT_minstr   ("call uage"                          , yexec_uage (x_now, (ullong) x_now + 60                      , '·') , "60s");
+   yUNIT_minstr   ("call uage"                          , yexec_uage (x_now, (ullong) x_now + 71                      , '·') , "71s");
+   yUNIT_minstr   ("call uage"                          , yexec_uage (x_now, (ullong) x_now + 90                      , '·') , "90s");
+   yUNIT_mindnoc  ();
+
+   yUNIT_mincond  ("attempt bad formats");
+   yUNIT_minstr   ("call uage"                          , yexec_uage (x_now, (ullong) x_now + 1                       ,  0 ) , "#/f");
+   yUNIT_minstr   ("call uage"                          , yexec_uage (x_now, (ullong) x_now + 1                       , 'k') , "#/f");
+   yUNIT_minstr   ("call uage"                          , yexec_uage (x_now, (ullong) x_now + 1                       , 'H') , "#/f");
+   yUNIT_minstr   ("call uage"                          , yexec_uage (x_now, (ullong) x_now + 1                       , '2') , "#/f");
+   yUNIT_minstr   ("call uage"                          , yexec_uage (x_now, (ullong) x_now + 1                       , '/') , "#/f");
+   yUNIT_mindnoc  ();
+
+   yUNIT_mincond  ("attempt beg > end");   
+   yUNIT_minstr   ("call uage"                          , yexec_uage (x_now, (ullong) x_now - 1                       , '·') , "#/p");
+   yUNIT_mindnoc  ();
+
+   yUNIT_mincond  ("verify minutes");
+   yUNIT_minstr   ("call uage"                          , yexec_uage (x_now, (ullong) x_now + 91                      , '·') , "·1m");
+   yUNIT_minstr   ("call uage (no spacers)"             , yexec_uage (x_now, (ullong) x_now + 60 * 7                  , '-') , " 7m");
+   yUNIT_minstr   ("call uage (upper)"                  , yexec_uage (x_now, (ullong) x_now + 60 * 7                  , 'u') , " 7m");
+   yUNIT_minstr   ("call uage (both)"                   , yexec_uage (x_now, (ullong) x_now + 60 * 7                  , 'U') , "·7m");
+   yUNIT_minstr   ("call uage"                          , yexec_uage (x_now, (ullong) x_now + 60 * 12.6               , '·') , "12m");
+   yUNIT_minstr   ("call uage"                          , yexec_uage (x_now, (ullong) x_now + 60 * 22.9               , '·') , "22m");
+   yUNIT_minstr   ("call uage"                          , yexec_uage (x_now, (ullong) x_now + 60 * 31                 , '·') , "31m");
+   yUNIT_minstr   ("call uage"                          , yexec_uage (x_now, (ullong) x_now + 60 * 59                 , '·') , "59m");
+   yUNIT_mindnoc  ();
+
+   yUNIT_mincond  ("verify hours");
+   yUNIT_minstr   ("call uage"                          , yexec_uage (x_now, (ullong) x_now + 3600uLL                 , '·') , "·1h");
+   yUNIT_minstr   ("call uage (no spacers)"             , yexec_uage (x_now, (ullong) x_now + 3600uLL * 3             , '-') , " 3h");
+   yUNIT_minstr   ("call uage (upper)"                  , yexec_uage (x_now, (ullong) x_now + 3600uLL * 3             , 'u') , " 3h");
+   yUNIT_minstr   ("call uage (both)"                   , yexec_uage (x_now, (ullong) x_now + 3600uLL * 3             , 'U') , "·3h");
+   yUNIT_minstr   ("call uage"                          , yexec_uage (x_now, (ullong) x_now + 3600uLL * 10.75         , '·') , "10h");
+   yUNIT_minstr   ("call uage"                          , yexec_uage (x_now, (ullong) x_now + 3600uLL * 23.9          , '·') , "23h");
+   yUNIT_mindnoc  ();
+
+   yUNIT_mincond  ("verify days");
+   yUNIT_minstr   ("call uage"                          , yexec_uage (x_now, (ullong) x_now + 86400uLL                , '·') , "·1d");
+   yUNIT_minstr   ("call uage (no spacers)"             , yexec_uage (x_now, (ullong) x_now + 86400uLL *  5           , '-') , " 5d");
+   yUNIT_minstr   ("call uage (upper)"                  , yexec_uage (x_now, (ullong) x_now + 86400uLL *  5           , 'u') , " 5d");
+   yUNIT_minstr   ("call uage (both)"                   , yexec_uage (x_now, (ullong) x_now + 86400uLL *  5           , 'U') , "·5d");
+   yUNIT_minstr   ("call uage"                          , yexec_uage (x_now, (ullong) x_now + 86400uLL * 17           , '·') , "17d");
+   yUNIT_minstr   ("call uage"                          , yexec_uage (x_now, (ullong) x_now + 86400uLL * 29           , '·') , "29d");
+   yUNIT_mindnoc  ();
+
+   yUNIT_mincond  ("verify months");
+   yUNIT_minstr   ("call uage"                          , yexec_uage (x_now, (ullong) x_now + 2592000uLL              , '·') , "·1o");
+   yUNIT_minstr   ("call uage (no spacers)"             , yexec_uage (x_now, (ullong) x_now + 2592000uLL *  2         , '-') , " 2o");
+   yUNIT_minstr   ("call uage (upper)"                  , yexec_uage (x_now, (ullong) x_now + 2592000uLL *  2         , 'u') , " 2M");
+   yUNIT_minstr   ("call uage (both)"                   , yexec_uage (x_now, (ullong) x_now + 2592000uLL *  2         , 'U') , "·2M");
+   yUNIT_minstr   ("call uage"                          , yexec_uage (x_now, (ullong) x_now + 2592000uLL *  6         , '·') , "·6o");
+   yUNIT_minstr   ("call uage"                          , yexec_uage (x_now, (ullong) x_now + 2592000uLL *  9         , '·') , "·9o");
+   yUNIT_minstr   ("call uage"                          , yexec_uage (x_now, (ullong) x_now + 2592000uLL * 11         , '·') , "11o");
+   yUNIT_mindnoc  ();
+
+   yUNIT_mincond  ("verify years");
+   yUNIT_minstr   ("call uage"                          , yexec_uage (x_now, (ullong) x_now + 31104000uLL             , '·') , "·1y");
+   yUNIT_minstr   ("call uage (no spacers)"             , yexec_uage (x_now, (ullong) x_now + 31104000uLL *  2        , '-') , " 2y");
+   yUNIT_minstr   ("call uage (upper)"                  , yexec_uage (x_now, (ullong) x_now + 31104000uLL *  2        , 'u') , " 2Y");
+   yUNIT_minstr   ("call uage (both)"                   , yexec_uage (x_now, (ullong) x_now + 31104000uLL *  2        , 'U') , "·2Y");
+   yUNIT_minstr   ("call uage"                          , yexec_uage (x_now, (ullong) x_now + 31104000uLL * 25        , '·') , "25y");
+   yUNIT_minstr   ("call uage"                          , yexec_uage (x_now, (ullong) x_now + 31104000uLL * 52        , '·') , "52y");
+   yUNIT_minstr   ("call uage"                          , yexec_uage (x_now, (ullong) x_now + 31104000uLL * 99        , '·') , "99y");
+   yUNIT_mindnoc  ();
+
+   yUNIT_mincond  ("verify centuries (100)");
+   yUNIT_minstr   ("call uage"                          , yexec_uage (x_now, (ullong) x_now + 3110400000uLL           , '·') , "·1c");
+   yUNIT_minstr   ("call uage (no spacers)"             , yexec_uage (x_now, (ullong) x_now + 3110400000uLL *  7      , '-') , " 7c");
+   yUNIT_minstr   ("call uage (upper)"                  , yexec_uage (x_now, (ullong) x_now + 3110400000uLL *  7      , 'u') , " 7C");
+   yUNIT_minstr   ("call uage (both)"                   , yexec_uage (x_now, (ullong) x_now + 3110400000uLL *  7      , 'U') , "·7C");
+   yUNIT_minstr   ("call uage"                          , yexec_uage (x_now, (ullong) x_now + 3110400000uLL * 36      , '·') , "36c");
+   yUNIT_minstr   ("call uage"                          , yexec_uage (x_now, (ullong) x_now + 3110400000uLL * 89      , '·') , "89c");
+   yUNIT_mindnoc  ();
+
+   yUNIT_mincond  ("verify myriads (10,000)");
+   yUNIT_minstr   ("call uage"                          , yexec_uage (x_now, (ullong) x_now + 311040000000uLL         , '·') , "·1ê");
+   yUNIT_minstr   ("call uage (no spacers)"             , yexec_uage (x_now, (ullong) x_now + 311040000000uLL *  8    , '-') , " 8ê");
+   yUNIT_minstr   ("call uage (upper)"                  , yexec_uage (x_now, (ullong) x_now + 311040000000uLL *  8    , 'u') , " 8ê");
+   yUNIT_minstr   ("call uage (both)"                   , yexec_uage (x_now, (ullong) x_now + 311040000000uLL *  8    , 'U') , "·8ê");
+   yUNIT_minstr   ("call uage"                          , yexec_uage (x_now, (ullong) x_now + 311040000000uLL * 42    , '·') , "42ê");
+   yUNIT_minstr   ("call uage"                          , yexec_uage (x_now, (ullong) x_now + 311040000000uLL * 99    , '·') , "99ê");
+   yUNIT_mindnoc  ();
+
+   yUNIT_mincond  ("verify millions");
+   yUNIT_minstr   ("call uage"                          , yexec_uage (x_now, (ullong) x_now + 31104000000000uLL       , '·') , "·1ò");
+   yUNIT_minstr   ("call uage (no spacers)"             , yexec_uage (x_now, (ullong) x_now + 31104000000000uLL *  6  , '-') , " 6ò");
+   yUNIT_minstr   ("call uage (upper)"                  , yexec_uage (x_now, (ullong) x_now + 31104000000000uLL *  6  , 'u') , " 6ò");
+   yUNIT_minstr   ("call uage (both)"                   , yexec_uage (x_now, (ullong) x_now + 31104000000000uLL *  6  , 'U') , "·6ò");
+   yUNIT_minstr   ("call uage"                          , yexec_uage (x_now, (ullong) x_now + 31104000000000uLL * 62  , '·') , "62ò");
+   yUNIT_minstr   ("call uage"                          , yexec_uage (x_now, (ullong) x_now + 31104000000000uLL * 99  , '·') , "99ò");
+   yUNIT_mindnoc  ();
+
+   yUNIT_mincond  ("attempt too large");
+   yUNIT_minstr   ("call uage"                          , yexec_uage (x_now, (ullong) x_now + 3110400000000000uLL     , '·') , "#/h");
+   yUNIT_mindnoc  ();
+
+   yUNIT_minprcs  ();
+   return 0;
+}
+
+char
+unit___yexec_usize     (char a_scrp, char a_list, char a_unit)
+{
+   int         x_rpid      =    0;
+   char        x_label     [LEN_LABEL] = "";
+   char        rc          =  '-';
+   ullong      x_now       = time (NULL);
+
+   yUNIT_minscrpy ("yENV", "yexec_uver", "(UVER) verify relative sizing");
+   if (a_list == '!')    { yUNIT_minprcs (); return 0; }
+   if (a_unit != 0 && a_scrp != a_unit)  return 0;
+   if (a_list == 'y')                    return 0;
+
+   yUNIT_mincond  ("verify zero");
+   yUNIT_minstr   ("call size"                          , yexec_usize ((ullong) 0                                  , '·') , "··<´");
+   yUNIT_minstr   ("call size (no spacers)"             , yexec_usize ((ullong) 0                                  , '-') , "  <´");
+   yUNIT_minstr   ("call size (upper)"                  , yexec_usize ((ullong) 0                                  , 'u') , "  <´");
+   yUNIT_minstr   ("call size (both)"                   , yexec_usize ((ullong) 0                                  , 'U') , "··<´");
+   yUNIT_mindnoc  ();
+
+   yUNIT_mincond  ("verify bytes");
+   yUNIT_minstr   ("call size"                          , yexec_usize ((ullong) 1                                  , '·') , "··1´");
+   yUNIT_minstr   ("call size"                          , yexec_usize ((ullong) 12                                 , '·') , "·12´");
+   yUNIT_minstr   ("call size (no spacers)"             , yexec_usize ((ullong) 12                                 , '-') , " 12´");
+   yUNIT_minstr   ("call size (upper)"                  , yexec_usize ((ullong) 12                                 , 'u') , " 12´");
+   yUNIT_minstr   ("call size (both)"                   , yexec_usize ((ullong) 12                                 , 'U') , "·12´");
+   yUNIT_minstr   ("call size"                          , yexec_usize ((ullong) 324                                , '·') , "324´");
+   yUNIT_minstr   ("call size"                          , yexec_usize ((ullong) 999                                , '·') , "999´");
+   yUNIT_mindnoc  ();
+
+   yUNIT_mincond  ("attempt bad formats");
+   yUNIT_minstr   ("call size"                          , yexec_usize ((ullong) 12                                 ,  0 ) , "#/fm");
+   yUNIT_minstr   ("call size"                          , yexec_usize ((ullong) 12                                 , 'k') , "#/fm");
+   yUNIT_minstr   ("call size"                          , yexec_usize ((ullong) 12                                 , 'L') , "#/fm");
+   yUNIT_minstr   ("call size"                          , yexec_usize ((ullong) 12                                 , '&') , "#/fm");
+   yUNIT_mindnoc  ();
+
+   yUNIT_mincond  ("verify kilobytes");
+   yUNIT_minstr   ("call size"                          , yexec_usize ((ullong) 1000uLL                            , '·') , "··1k");
+   yUNIT_minstr   ("call size"                          , yexec_usize ((ullong) 1000uLL *   8                      , '·') , "··8k");
+   yUNIT_minstr   ("call size (no spacers)"             , yexec_usize ((ullong) 1000uLL *   8                      , '-') , "  8k");
+   yUNIT_minstr   ("call size (upper)"                  , yexec_usize ((ullong) 1000uLL *   8                      , 'u') , "  8K");
+   yUNIT_minstr   ("call size (both)"                   , yexec_usize ((ullong) 1000uLL *   8                      , 'U') , "··8K");
+   yUNIT_minstr   ("call size"                          , yexec_usize ((ullong) 1000uLL *  32                      , '·') , "·32k");
+   yUNIT_minstr   ("call size"                          , yexec_usize ((ullong) 1000uLL * 654                      , '·') , "654k");
+   yUNIT_minstr   ("call size"                          , yexec_usize ((ullong) 1000uLL * 999                      , '·') , "999k");
+   yUNIT_mindnoc  ();
+
+   yUNIT_mincond  ("verify megabyptes");
+   yUNIT_minstr   ("call size"                          , yexec_usize ((ullong) 1000000uLL                         , '·') , "··1m");
+   yUNIT_minstr   ("call size"                          , yexec_usize ((ullong) 1000000uLL *   6                   , '·') , "··6m");
+   yUNIT_minstr   ("call size (no spacers)"             , yexec_usize ((ullong) 1000000uLL *   6                   , '-') , "  6m");
+   yUNIT_minstr   ("call size (upper)"                  , yexec_usize ((ullong) 1000000uLL *   6                   , 'u') , "  6M");
+   yUNIT_minstr   ("call size (both)"                   , yexec_usize ((ullong) 1000000uLL *   6                   , 'U') , "··6M");
+   yUNIT_minstr   ("call size"                          , yexec_usize ((ullong) 1000000uLL *  54                   , '·') , "·54m");
+   yUNIT_minstr   ("call size"                          , yexec_usize ((ullong) 1000000uLL * 777                   , '·') , "777m");
+   yUNIT_minstr   ("call size"                          , yexec_usize ((ullong) 1000000uLL * 999                   , '·') , "999m");
+   yUNIT_mindnoc  ();
+
+   yUNIT_mincond  ("verify gigabytes");
+   yUNIT_minstr   ("call size"                          , yexec_usize ((ullong) 1000000000uLL                      , '·') , "··1g");
+   yUNIT_minstr   ("call size"                          , yexec_usize ((ullong) 1000000000uLL *   2                , '·') , "··2g");
+   yUNIT_minstr   ("call size"                          , yexec_usize ((ullong) 1000000000uLL *  27                , '·') , "·27g");
+   yUNIT_minstr   ("call size (no spacers)"             , yexec_usize ((ullong) 1000000000uLL *  27                , '-') , " 27g");
+   yUNIT_minstr   ("call size (upper)"                  , yexec_usize ((ullong) 1000000000uLL *  27                , 'u') , " 27G");
+   yUNIT_minstr   ("call size (both)"                   , yexec_usize ((ullong) 1000000000uLL *  27                , 'U') , "·27G");
+   yUNIT_minstr   ("call size"                          , yexec_usize ((ullong) 1000000000uLL * 123                , '·') , "123g");
+   yUNIT_minstr   ("call size"                          , yexec_usize ((ullong) 1000000000uLL * 999                , '·') , "999g");
+   yUNIT_mindnoc  ();
+
+   yUNIT_mincond  ("verify terabytes");
+   yUNIT_minstr   ("call size"                          , yexec_usize ((ullong) 1000000000000uLL                   , '·') , "··1t");
+   yUNIT_minstr   ("call size"                          , yexec_usize ((ullong) 1000000000000uLL *   4             , '·') , "··4t");
+   yUNIT_minstr   ("call size (no spacers)"             , yexec_usize ((ullong) 1000000000000uLL *   4             , '-') , "  4t");
+   yUNIT_minstr   ("call size (upper)"                  , yexec_usize ((ullong) 1000000000000uLL *   4             , 'u') , "  4T");
+   yUNIT_minstr   ("call size (both)"                   , yexec_usize ((ullong) 1000000000000uLL *   4             , 'U') , "··4T");
+   yUNIT_minstr   ("call size"                          , yexec_usize ((ullong) 1000000000000uLL *  89             , '·') , "·89t");
+   yUNIT_minstr   ("call size"                          , yexec_usize ((ullong) 1000000000000uLL * 863             , '·') , "863t");
+   yUNIT_minstr   ("call size"                          , yexec_usize ((ullong) 1000000000000uLL * 999             , '·') , "999t");
+   yUNIT_mindnoc  ();
+
+   yUNIT_mincond  ("verify petabyptes");
+   yUNIT_minstr   ("call size"                          , yexec_usize ((ullong) 1000000000000000uLL                , '·') , "··1p");
+   yUNIT_minstr   ("call size"                          , yexec_usize ((ullong) 1000000000000000uLL *   9          , '·') , "··9p");
+   yUNIT_minstr   ("call size"                          , yexec_usize ((ullong) 1000000000000000uLL *  68          , '·') , "·68p");
+   yUNIT_minstr   ("call size (no spacers)"             , yexec_usize ((ullong) 1000000000000000uLL *  68          , '-') , " 68p");
+   yUNIT_minstr   ("call size (upper)"                  , yexec_usize ((ullong) 1000000000000000uLL *  68          , 'u') , " 68P");
+   yUNIT_minstr   ("call size (both)"                   , yexec_usize ((ullong) 1000000000000000uLL *  68          , 'U') , "·68P");
+   yUNIT_minstr   ("call size"                          , yexec_usize ((ullong) 1000000000000000uLL * 514          , '·') , "514p");
+   yUNIT_minstr   ("call size"                          , yexec_usize ((ullong) 1000000000000000uLL * 999          , '·') , "999p");
+   yUNIT_mindnoc  ();
+
+   yUNIT_mincond  ("verify exabytes");
+   yUNIT_minstr   ("call size"                          , yexec_usize ((ullong) 1000000000000000000uLL             , '·') , "··1e");
+   yUNIT_minstr   ("call size"                          , yexec_usize ((ullong) 1000000000000000000uLL *   3       , '·') , "··3e");
+   yUNIT_minstr   ("call size (no spacers)"             , yexec_usize ((ullong) 1000000000000000000uLL *   3       , '-') , "  3e");
+   yUNIT_minstr   ("call size (upper)"                  , yexec_usize ((ullong) 1000000000000000000uLL *   3       , 'u') , "  3E");
+   yUNIT_minstr   ("call size (both)"                   , yexec_usize ((ullong) 1000000000000000000uLL *   3       , 'U') , "··3E");
+   yUNIT_minstr   ("call size"                          , yexec_usize ((ullong) 1000000000000000000uLL *   9       , '·') , "··9e");
+   yUNIT_mindnoc  ();
+
+   yUNIT_mincond  ("attempt too large");
+   yUNIT_minstr   ("call size"                          , yexec_usize ((ullong) 1000000000000000000uLL *  10       , '·') , "#/hu");
+   yUNIT_mindnoc  ();
+
+   yUNIT_minprcs  ();
+   return 0;
+}
+
+char
+main                    (int a_argc, char *a_argv [])
+{
+   /*---(locals)-----------+-----+-----+-*/
+   int         x_unit      =    0;
+   int         n           =    0;
+   char        x_list      =    0;
+   /*---(arguments)----------------------*/
+   printf ("## %s\n", "brontes-akmonides (son of the anvil) process control");
+   printf ("## pre-yUNIT unit testing : %s\n", a_argv [0]);
+   if (a_argc >= 2) {
+      if (strcmp (a_argv [1], "--list") == 0)       x_list = 'y';
+      else if (strcmp (a_argv [1], "--inst") == 0)  x_list = '!';
+      else                                          x_unit = atoi (a_argv [1]);
+   }
+   if (x_unit  >  0 )         printf ("## selected single script (%2d)\n", x_unit);
+   else                       printf ("## selected all scripts\n");
+   if (x_list == 'y')         printf ("## list script(s) only\n");
+   else if (x_list == '!')    printf ("## generate initial wave file\n");
+   else                       printf ("## execute conditions and steps\n");
+   printf ("\n");
+   /*---(scripts)------------------------*/
+   unit___yexec_uparse       (++n, x_list, x_unit);
+   unit___yexec_ufork        (++n, x_list, x_unit);
+   unit___yexec_uage         (++n, x_list, x_unit);
+   unit___yexec_usize        (++n, x_list, x_unit);
+   /*---(wrapup)-------------------------*/
+   yUNIT_mintinu    ();
+   /*---(complete)-----------------------*/
+   return 0;
+}
+

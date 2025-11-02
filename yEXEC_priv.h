@@ -39,8 +39,8 @@
 /*········· ··········· ´·····························´········································*/
 #define     P_VERMAJOR  "1.--, improvements for next generation tools"
 #define     P_VERMINOR  "1.3-, supporting charybdis and scripting"
-#define     P_VERNUM    "1.3h"
-#define     P_VERTXT    "caught up on changes to yLOG, yURG, yENV"
+#define     P_VERNUM    "1.3i"
+#define     P_VERTXT    "slight update to yenv_uparse to catch last parameter"
 /*········· ··········· ´·····························´········································*/
 #define     P_PRIORITY  "direct, simple, brief, vigorous, and lucid (h.w. fowler)"
 #define     P_PRINCIPAL "[grow a set] and build your wings on the way down (r. bradbury)"
