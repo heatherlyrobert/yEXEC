@@ -1,11 +1,49 @@
-/*============================----beg-of-source---============================*/
-#include   "yEXEC.h"
-#include   "yEXEC_priv.h"
+/*============================[[    beg-code    ]]============================*/
+/*········´ ´·············headers·´ ´·········································*/
+#include    "yEXEC.h"
+#include    "yEXEC_priv.h"
+/*········´ ´·····················´ ´·········································*/
 
 
+
+/*===[[ GNU GENERAL PUBLIC LICENSE (GPL) ]]===================================*/
+/*´´·········1·········2·········3·········4·········5·········6·········7·········8  */
+
+#define  P_COPYRIGHT   \
+   "copyright (c) 2011 1robert.s.heatherly at balsashrike at gmail dot com"
+
+#define  P_LICENSE     \
+   "the only place you could have gotten this code is my github, my website,¦"   \
+   "or illegal sharing. given that, you should be aware that this is GPL licensed."
+
+#define  P_COPYLEFT    \
+   "the GPL COPYLEFT REQUIREMENT means any modifications or derivative works¦"   \
+   "must be released under the same GPL license, i.e, must be free and open."
+
+#define  P_INCLUDE     \
+   "the GPL DOCUMENTATION REQUIREMENT means that you must include the original¦" \
+   "copyright notice and the full licence text with any resulting anything."
+
+#define  P_AS_IS       \
+   "the GPL NO WARRANTY CLAUSE means the software is provided without any¦"      \
+   "warranty and the author cannot be held liable for damages."
+
+#define  P_THEFT       \
+   "if you knowingly violate the spirit of these ideas, i suspect you might "    \
+   "find any number of freedom-minded hackers may take it quite personally ;)"
+
+/*´´·········1·········2·········3·········4·········5·········6·········7·········8  */
+/*===[[ GNU GENERAL PUBLIC LICENSE (GPL) ]]===================================*/
+
+
+
+/*====================------------------------------------====================*/
+/*===----                    data on single process                    ----===*/
+/*====================------------------------------------====================*/
+static void      o___SINGLE__________________o (void) {;}
 
 char
-yexec_data__pubname     (short a_rpid, char a_unit, char *r_public)
+yexec_data__pubname     (short a_rpid, char a_unit, char r_public [LEN_TITLE])
 {
    /*---(locals)-----------+-----+-----+-*/
    int         rce         =  -10;
@@ -52,7 +90,7 @@ yexec_data__pubname     (short a_rpid, char a_unit, char *r_public)
 }
 
 char
-yexec_data__cmdline     (short a_rpid, char a_unit, char *r_cmdline)
+yexec_data__cmdline     (short a_rpid, char a_unit, char r_cmdline [LEN_RECD])
 {
    /*---(locals)-----------+-----+-----+-*/
    int         rce         =  -10;
@@ -246,7 +284,7 @@ yexec_data__ppid        (short a_rpid, char a_unit, char *r_state, int *r_ppid)
 }
 
 char
-yEXEC_proc_data         (short a_rpid, char *r_public, char *r_cmdline, char *r_state, int *r_ppid)
+yEXEC_proc_data         (short a_rpid, char r_public [LEN_TITLE], char r_cmdline [LEN_RECD], char *r_state, int *r_ppid)
 {
    /*---(locals)-----------+-----+-----+-*/
    int         rce         =  -10;
@@ -279,8 +317,15 @@ yEXEC_proc_data         (short a_rpid, char *r_public, char *r_cmdline, char *r_
    return 0;
 }
 
+
+
+/*====================------------------------------------====================*/
+/*===----                      finding eterm data                      ----===*/
+/*====================------------------------------------====================*/
+static void      o___ETERM___________________o (void) {;}
+
 char
-yexec_proc__eterm       (short a_rpid, char a_unit, int *r_uid, char *r_home, char *r_pwd, char *r_cabbr, char *r_cname, char *r_stype, char *r_shex, char *r_rows, char *r_cols)
+yexec_proc__eterm       (short a_rpid, char a_unit, int *r_uid, char r_home [LEN_PATH], char r_pwd [LEN_PATH], char *r_cabbr, char r_cname [LEN_TERSE], char *r_stype, char r_shex [LEN_TERSE], char *r_rows, char *r_cols)
 {
    /*---(locals)-----------+-----+-----+-*/
    int         rce         =  -10;
@@ -379,7 +424,7 @@ yexec_proc__eterm       (short a_rpid, char a_unit, int *r_uid, char *r_home, ch
 }
 
 char
-yEXEC_proc_eterm        (short a_rpid, int *r_uid, char *r_home, char *r_pwd, char *r_cabbr, char *r_cname, char *r_stype, char *r_shex, char *r_rows, char *r_cols)
+yEXEC_proc_eterm        (short a_rpid, int *r_uid, char r_home [LEN_PATH], char r_pwd [LEN_PATH], char *r_cabbr, char r_cname [LEN_TERSE], char *r_stype, char r_shex [LEN_TERSE], char *r_rows, char *r_cols)
 {
    return yexec_proc__eterm (a_rpid, '-', r_uid, r_home, r_pwd, r_cabbr, r_cname, r_stype, r_shex, r_rows, r_cols);
 }
@@ -392,7 +437,7 @@ yEXEC_find_my_eterm     (short a_rpid, int *a_eterm)
    int         rc          =    0;
    int         x_rpid      =    0;
    int         x_ppid      =    0;
-   char        x_pubname   [LEN_LABEL] = "";
+   char        x_pubname   [LEN_TITLE] = "";
    /*---(header)------------------------*/
    DEBUG_YEXEC   yLOG_enter   (__FUNCTION__);
    /*---(prepare)-----------------------*/
@@ -438,12 +483,12 @@ static char     s_cmdline   [LEN_RECD]  = "";
 static int      s_count     =  0;
 
 char
-yexec_find_child        (short a_rpid, char *a_pubname, char *a_cmdline, char a_state, short a_ppid)
+yexec_find_child        (short a_rpid, char a_pubname [LEN_TITLE], char a_cmdline [LEN_RECD], char a_state, short a_ppid)
 {
    /*---(header)------------------------*/
    DEBUG_YEXEC   yLOG_enter   (__FUNCTION__);
    s_rpid = a_rpid;
-   ystrlcpy (s_pubname, a_pubname, LEN_LABEL);
+   ystrlcpy (s_pubname, a_pubname, LEN_TITLE);
    ystrlcpy (s_cmdline, a_cmdline, LEN_RECD);
    ++s_count;
    DEBUG_YEXEC   yLOG_exit    (__FUNCTION__);
@@ -451,14 +496,14 @@ yexec_find_child        (short a_rpid, char *a_pubname, char *a_cmdline, char a_
 }
 
 char
-yEXEC_find_eterm_use    (short a_rpid, char *a_lvl, int *a_lowest, char a_pubname [LEN_LABEL], char a_cmdline [LEN_RECD])
+yEXEC_find_eterm_use    (short a_rpid, char *a_lvl, int *a_lowest, char a_pubname [LEN_TITLE], char a_cmdline [LEN_RECD])
 {
    /*---(locals)-----------+-----+-----+-*/
    int         rce         =  -10;
    int         rc          =    0;
    int         x_rpid      =    0;
    int         x_ppid      =    0;
-   char        x_pubname   [LEN_LABEL] = "";
+   char        x_pubname   [LEN_TITLE] = "";
    char        x_lvl       =   -1;
    /*---(header)------------------------*/
    DEBUG_YEXEC   yLOG_enter   (__FUNCTION__);
@@ -479,7 +524,7 @@ yEXEC_find_eterm_use    (short a_rpid, char *a_lvl, int *a_lowest, char a_pubnam
    /*---(save back)---------------------*/
    if (a_lvl     != NULL)  *a_lvl    = x_lvl;
    if (a_lowest  != NULL)  *a_lowest = s_rpid;
-   if (a_pubname != NULL)  ystrlcpy (a_pubname, s_pubname, LEN_LABEL);
+   if (a_pubname != NULL)  ystrlcpy (a_pubname, s_pubname, LEN_TITLE);
    if (a_cmdline != NULL)  ystrlcpy (a_cmdline, s_cmdline, LEN_RECD);
    /*---(not found)---------------------*/
    DEBUG_YEXEC   yLOG_exitr   (__FUNCTION__, 0);
@@ -553,18 +598,18 @@ yexec_data__close       (void)
 }
 
 char
-yEXEC_data_filter       (short a_rpid, char *a_pubname, short a_ppid, void *f_callback)
+yEXEC_data_filter       (short a_rpid, char a_pubname [LEN_TITLE], short a_ppid, void *f_callback)
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
    int         rc          =    0;
    tDIRENT    *x_file      = NULL;
    int         x_rpid      =    0;
-   char        x_pubname   [LEN_LABEL] = "";
+   char        x_pubname   [LEN_TITLE] = "";
    char        x_cmdline   [LEN_RECD]  = "";
    char        x_state     =    0;
    int         x_ppid      =    0;
-   char      (*x_callback)   (short a_rpid, char *a_pubname, char *a_cmdline, char a_state, short a_ppid);
+   char      (*x_callback)   (short a_rpid, char a_pubname [LEN_TITLE], char a_cmdline [LEN_RECD], char a_state, short a_ppid);
    char        x_call      =  '-';
    int         c           =    0;
    /*---(header)-------------------------*/
@@ -657,7 +702,7 @@ yEXEC_data_windows      (void *f_callback)
    char        rce         =  -10;
    int         rc          =    0;
    tDIRENT    *x_file      = NULL;
-   char        x_pubname   [LEN_LABEL] = "";
+   char        x_pubname   [LEN_TITLE] = "";
    int         x_rpid      =    0;
    int         x_ppid      =    0;
    int         x_curr      =    0;

@@ -1,6 +1,39 @@
 /*============================[[    beg-code    ]]============================*/
-#include   "yEXEC.h"
-#include   "yEXEC_priv.h"
+/*········´ ´·············headers·´ ´·········································*/
+#include    "yEXEC.h"
+#include    "yEXEC_priv.h"
+/*········´ ´·····················´ ´·········································*/
+
+
+
+/*===[[ GNU GENERAL PUBLIC LICENSE (GPL) ]]===================================*/
+/*´´·········1·········2·········3·········4·········5·········6·········7·········8  */
+
+#define  P_COPYRIGHT   \
+   "copyright (c) 2011 robert.s.heatherly at balsashrike at gmail dot com"
+
+#define  P_LICENSE     \
+   "the only place you could have gotten this code is my github, my website,¦"   \
+   "or illegal sharing. given that, you should be aware that this is GPL licensed."
+
+#define  P_COPYLEFT    \
+   "the GPL COPYLEFT REQUIREMENT means any modifications or derivative works¦"   \
+   "must be released under the same GPL license, i.e, must be free and open."
+
+#define  P_INCLUDE     \
+   "the GPL DOCUMENTATION REQUIREMENT means that you must include the original¦" \
+   "copyright notice and the full licence text with any resulting anything."
+
+#define  P_AS_IS       \
+   "the GPL NO WARRANTY CLAUSE means the software is provided without any¦"      \
+   "warranty and the author cannot be held liable for damages."
+
+#define  P_THEFT       \
+   "if you knowingly violate the spirit of these ideas, i suspect you might "    \
+   "find any number of freedom-minded hackers may take it quite personally ;)"
+
+/*´´·········1·········2·········3·········4·········5·········6·········7·········8  */
+/*===[[ GNU GENERAL PUBLIC LICENSE (GPL) ]]===================================*/
 
 /*
  *  heartbeats help identify frozen and zombie daemons
@@ -22,7 +55,7 @@ char        s_heartbeat      [LEN_HUND];
 char yexec_heart_reset   (void)  { return s_start = 0; }
 
 char         /*--> write the heartbeat file ----------------------------------*/
-yexec__heartbeat        (char a_type, int a_rpid, long a_now, short a_update, char *a_suffix, char *a_file, char *a_heartbeat)
+yexec__heartbeat        (char a_type, int a_rpid, long a_now, short a_update, char a_suffix [LEN_DESC], char a_file [LEN_PATH], char r_heartbeat [LEN_HUND])
 {  /*---(design)-------------------------*/
    /*
     * strftime    %u   dow   1 (mo) - 7 (su)
@@ -57,11 +90,11 @@ yexec__heartbeat        (char a_type, int a_rpid, long a_now, short a_update, ch
    sprintf  (s_heartbeat, "%-26.26s  %-10d  %6d", t, x_now, a_rpid);
    if (a_type == 'L') {
       /*---(update period)---------------*/
-      ystrldur  (a_update, 'u', x_update);
+      yconv_dur  (a_update, 'u', x_update, NULL);
       ystrlcat  (s_heartbeat, "   "     , LEN_HUND);
       ystrlcat  (s_heartbeat, x_update  , LEN_HUND);
       /*---(running duration)------------*/
-      ystrlager (x_now, s_start , 'u', x_duration);
+      yconv_age_full (x_now, s_start , 'u', x_duration, NULL);
       ystrlcat  (s_heartbeat, "   "     , LEN_HUND);
       ystrlcat  (s_heartbeat, x_duration, LEN_HUND);
       /*---(done)------------------------*/
@@ -71,7 +104,7 @@ yexec__heartbeat        (char a_type, int a_rpid, long a_now, short a_update, ch
       ystrlcat (s_heartbeat, a_suffix , LEN_HUND);
    }
    if (a_type != 'q') { DEBUG_YEXEC  yLOG_info    ("heartbeat" , s_heartbeat); }
-   if (a_heartbeat != NULL)  ystrlcpy (a_heartbeat, s_heartbeat, LEN_HUND);
+   if (r_heartbeat != NULL)  ystrlcpy (r_heartbeat, s_heartbeat, LEN_HUND);
    if (a_type != 'q') { DEBUG_YEXEC  yLOG_point   ("a_file"    , a_file); }
    /*---(write file)---------------------*/
    if (a_file != NULL) {
@@ -99,25 +132,25 @@ yexec__heartbeat        (char a_type, int a_rpid, long a_now, short a_update, ch
 }
 
 char         /*--> write the heartbeat file ----------------------------------*/
-yEXEC_heartbeat         (int a_rpid, long a_now, char *a_suffix, char *a_file, char *a_heartbeat)
+yEXEC_heartbeat         (int a_rpid, long a_now, char a_suffix [LEN_DESC], char a_file [LEN_PATH], char r_heartbeat [LEN_HUND])
 {
-   return yexec__heartbeat ('-', a_rpid, a_now, 0, a_suffix, a_file, a_heartbeat);
+   return yexec__heartbeat ('-', a_rpid, a_now, 0, a_suffix, a_file, r_heartbeat);
 }
 
 char         /*--> write the heartbeat file ----------------------------------*/
-yEXEC_heartquiet        (int a_rpid, long a_now, char *a_suffix, char *a_file, char *a_heartbeat)
+yEXEC_heartquiet        (int a_rpid, long a_now, char *a_suffix, char *a_file, char r_heartbeat [LEN_HUND])
 {
-   return yexec__heartbeat ('q', a_rpid, a_now, 0, a_suffix, a_file, a_heartbeat);
+   return yexec__heartbeat ('q', a_rpid, a_now, 0, a_suffix, a_file, r_heartbeat);
 }
 
 char         /*--> write the heartbeat file ----------------------------------*/
-yEXEC_heartlong         (int a_rpid, long a_now, short a_update, char *a_suffix, char *a_file, char *a_heartbeat)
+yEXEC_heartlong         (int a_rpid, long a_now, short a_update, char a_suffix [LEN_DESC], char *a_file, char r_heartbeat [LEN_HUND])
 {
-   return yexec__heartbeat ('L', a_rpid, a_now, a_update, a_suffix, a_file, a_heartbeat);
+   return yexec__heartbeat ('L', a_rpid, a_now, a_update, a_suffix, a_file, r_heartbeat);
 }
 
 char         /*--> read the last heartbeat -----------------------------------*/
-yEXEC_heartbeat_check   (char *a_file, char *a_heartbeat)
+yEXEC_heartbeat_check   (char a_file [LEN_PATH], char r_heartbeat [LEN_HUND])
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
@@ -140,10 +173,10 @@ yEXEC_heartbeat_check   (char *a_file, char *a_heartbeat)
       return rce;
    }
    /*---(write)--------------------------*/
-   fgets (a_heartbeat, LEN_HUND, f);
-   DEBUG_YEXEC  yLOG_info    ("heartbeat" , a_heartbeat);
-   l = strlen (a_heartbeat) - 1;
-   if (a_heartbeat [l] == '\n')  a_heartbeat [l] = '\0';
+   fgets (r_heartbeat, LEN_HUND, f);
+   DEBUG_YEXEC  yLOG_info    ("heartbeat" , r_heartbeat);
+   l = strlen (r_heartbeat) - 1;
+   if (r_heartbeat [l] == '\n')  r_heartbeat [l] = '\0';
    /*---(close)--------------------------*/
    rc = fclose (f);
    DEBUG_YEXEC  yLOG_value   ("close"     , rc);

@@ -1,6 +1,39 @@
 /*============================[[    beg-code    ]]============================*/
-#include   "yEXEC.h"
-#include   "yEXEC_priv.h"
+/*········´ ´·············headers·´ ´·········································*/
+#include    "yEXEC.h"
+#include    "yEXEC_priv.h"
+/*········´ ´·····················´ ´·········································*/
+
+
+
+/*===[[ GNU GENERAL PUBLIC LICENSE (GPL) ]]===================================*/
+/*´´·········1·········2·········3·········4·········5·········6·········7·········8  */
+
+#define  P_COPYRIGHT   \
+   "copyright (c) 2011 robert.s.heatherly at balsashrike at gmail dot com"
+
+#define  P_LICENSE     \
+   "the only place you could have gotten this code is my github, my website,¦"   \
+   "or illegal sharing. given that, you should be aware that this is GPL licensed."
+
+#define  P_COPYLEFT    \
+   "the GPL COPYLEFT REQUIREMENT means any modifications or derivative works¦"   \
+   "must be released under the same GPL license, i.e, must be free and open."
+
+#define  P_INCLUDE     \
+   "the GPL DOCUMENTATION REQUIREMENT means that you must include the original¦" \
+   "copyright notice and the full licence text with any resulting anything."
+
+#define  P_AS_IS       \
+   "the GPL NO WARRANTY CLAUSE means the software is provided without any¦"      \
+   "warranty and the author cannot be held liable for damages."
+
+#define  P_THEFT       \
+   "if you knowingly violate the spirit of these ideas, i suspect you might "    \
+   "find any number of freedom-minded hackers may take it quite personally ;)"
+
+/*´´·········1·········2·········3·········4·········5·········6·········7·········8  */
+/*===[[ GNU GENERAL PUBLIC LICENSE (GPL) ]]===================================*/
 
 
 
@@ -60,7 +93,7 @@ static void      o___CATCH___________________o (void) {;}
 
 
 void
-yexec__done        (int a_signal, siginfo_t *a_info, char *a_name, char *a_desc)
+yexec__done        (int a_signal, siginfo_t *a_info, char *a_name, char a_desc [LEN_DESC])
 {
    DEBUG_YEXEC  yLOG_note  ("not set to bulletproof, so terminating");
    if (f != NULL)  fclose (f);
@@ -72,7 +105,7 @@ yexec__done        (int a_signal, siginfo_t *a_info, char *a_name, char *a_desc)
 }
 
 void             /* [------] receive signals ---------------------------------*/
-yEXEC__comm        (int a_signal, siginfo_t *a_info, void *a_nada)
+yexec__comm        (int a_signal, siginfo_t *a_info, void *a_nada)
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rc          =    0;
@@ -210,7 +243,7 @@ yEXEC_term         (const char *a_func, const int a_exit)
 static void      o___SET_____________________o (void) {;}
 
 char
-yexec__signal      (char *a_terse, char *a_desc, int a_signal, char a_action)
+yexec__signal      (char a_terse [LEN_TERSE], char a_desc [LEN_DESC], int a_signal, char a_action)
 {
    /*---(locals)-----------+-----+-----+-*/
    tSIGACT     sa;
@@ -238,7 +271,7 @@ yexec__signal      (char *a_terse, char *a_desc, int a_signal, char a_action)
    case YEXEC_TRAPPED :
       DEBUG_YEXEC  yLOG_snote   ("custom, trapped");
       sa.sa_handler   = NULL;
-      sa.sa_sigaction = yEXEC__comm;
+      sa.sa_sigaction = yexec__comm;
       sa.sa_flags     = SA_RESTART | SA_SIGINFO;
       break;
    }
@@ -254,12 +287,12 @@ yexec__signal      (char *a_terse, char *a_desc, int a_signal, char a_action)
    return rc;
 }
 
-char yexec__ignored     (char *a_terse, char *a_desc, int a_signal)  { return yexec__signal (a_terse, a_desc, a_signal, YEXEC_IGNORED); }
-char yexec__default     (char *a_terse, char *a_desc, int a_signal)  { return yexec__signal (a_terse, a_desc, a_signal, YEXEC_DEFAULT); }
-char yexec__trapped     (char *a_terse, char *a_desc, int a_signal)  { return yexec__signal (a_terse, a_desc, a_signal, YEXEC_TRAPPED); }
+char yexec__ignored     (char a_terse [LEN_TERSE], char a_desc [LEN_DESC], int a_signal)  { return yexec__signal (a_terse, a_desc, a_signal, YEXEC_IGNORED); }
+char yexec__default     (char a_terse [LEN_TERSE], char a_desc [LEN_DESC], int a_signal)  { return yexec__signal (a_terse, a_desc, a_signal, YEXEC_DEFAULT); }
+char yexec__trapped     (char a_terse [LEN_TERSE], char a_desc [LEN_DESC], int a_signal)  { return yexec__signal (a_terse, a_desc, a_signal, YEXEC_TRAPPED); }
 
 char             /* [------] setup signal handling ---------------------------*/
-yEXEC_signal       (char a_tough, char a_inter, char a_child, void *a_signaler, char *a_output)
+yEXEC_signal       (char a_tough, char a_inter, char a_child, void *a_signaler, char a_output [LEN_RECD])
 {
    /*---(locals)-----------+-----------+-*/
    tSIGACT     sa;

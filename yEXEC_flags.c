@@ -1,6 +1,39 @@
-/*============================----beg-of-source---============================*/
-#include   "yEXEC.h"
-#include   "yEXEC_priv.h"
+/*============================[[    beg-code    ]]============================*/
+/*········´ ´·············headers·´ ´·········································*/
+#include    "yEXEC.h"
+#include    "yEXEC_priv.h"
+/*········´ ´·····················´ ´·········································*/
+
+
+
+/*===[[ GNU GENERAL PUBLIC LICENSE (GPL) ]]===================================*/
+/*´´·········1·········2·········3·········4·········5·········6·········7·········8  */
+
+#define  P_COPYRIGHT   \
+   "copyright (c) 2011 robert.s.heatherly at balsashrike at gmail dot com"
+
+#define  P_LICENSE     \
+   "the only place you could have gotten this code is my github, my website,¦"   \
+   "or illegal sharing. given that, you should be aware that this is GPL licensed."
+
+#define  P_COPYLEFT    \
+   "the GPL COPYLEFT REQUIREMENT means any modifications or derivative works¦"   \
+   "must be released under the same GPL license, i.e, must be free and open."
+
+#define  P_INCLUDE     \
+   "the GPL DOCUMENTATION REQUIREMENT means that you must include the original¦" \
+   "copyright notice and the full licence text with any resulting anything."
+
+#define  P_AS_IS       \
+   "the GPL NO WARRANTY CLAUSE means the software is provided without any¦"      \
+   "warranty and the author cannot be held liable for damages."
+
+#define  P_THEFT       \
+   "if you knowingly violate the spirit of these ideas, i suspect you might "    \
+   "find any number of freedom-minded hackers may take it quite personally ;)"
+
+/*´´·········1·········2·········3·········4·········5·········6·········7·········8  */
+/*===[[ GNU GENERAL PUBLIC LICENSE (GPL) ]]===================================*/
 
 /*
  *
@@ -24,7 +57,7 @@
  *                       ŒŒŒ„²²²²² cpu use estimate
  *                       ŒŒ„²²²²² ²throttling style
  *                       Œ„²²²²²²² start time flexibility
- *                       „²²²²²²²² grouping
+ *                       „²²²²²²²² remedy
  *
  *
  *
@@ -96,7 +129,7 @@ static const tFLAGS s_flags [MAX_FLAGS] = {
    {  5, 'T', "3.00"       , ""                                         },
    {  5, '-', "infinite"   , ""                                         },
    {  5, '·', "infinite"   , ""                                         },
-   /*---(grouping)----------*/
+   /*---(remedy)------------*/
    {  6, '·', "unset"      , ""                                         },
    {  6, '-', "unset"      , ""                                         },
    /*---(flexibility)-------*/
@@ -157,7 +190,7 @@ char        x_flags     [LEN_LABEL] = "ithsnxgftcdn";
 static void      o___DURATION______o (void) {;};
 
 char
-yEXEC_dur_in_sec        (char *a_text, int *a_dur)
+yEXEC_dur_in_sec        (char a_text [LEN_TERSE], int *r_dur)
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
@@ -167,20 +200,20 @@ yEXEC_dur_in_sec        (char *a_text, int *a_dur)
    int         i           =    0;
    float       x_value     =  0.0;
    /*---(default)------------------------*/
-   if (a_dur != NULL)  *a_dur = 0;
+   if (r_dur != NULL)  *r_dur = 0;
    /*---(defense)------------------------*/
    --rce;  if (a_text == NULL)  return rce;
-   --rce;  if (a_dur  == NULL)  return rce;
+   --rce;  if (r_dur  == NULL)  return rce;
    /*---(prepare)------------------------*/
    ystrlcpy (t, a_text, LEN_TERSE);
    x_len = strlen (t);
    /*---(metis abbreviations)------------*/
    --rce;  if (x_len == 1)  switch (t [0])  {
-   case '-' : *a_dur = 0;             return 0;  break;
-   case 'L' : *a_dur = 60 * 60;       return 0;  break;
-   case 'M' : *a_dur = 60 * 30;       return 0;  break;
-   case 'S' : *a_dur = 60 * 15;       return 0;  break;
-   case '!' : *a_dur = 60 * 5;        return 0;  break;
+   case '-' : *r_dur = 0;             return 0;  break;
+   case 'L' : *r_dur = 60 * 60;       return 0;  break;
+   case 'M' : *r_dur = 60 * 30;       return 0;  break;
+   case 'S' : *r_dur = 60 * 15;       return 0;  break;
+   case '!' : *r_dur = 60 * 5;        return 0;  break;
    case '.' : return rce;  break;
    }
    /*---(find unit)----------------------*/
@@ -195,7 +228,7 @@ yEXEC_dur_in_sec        (char *a_text, int *a_dur)
    /*---(calculate value)----------------*/
    x_value = atof (t);
    --rce;  if (x_value < 0) {
-      *a_dur = 0;
+      *r_dur = 0;
       return rce;
    }
    /*---(scale by unit)------------------*/
@@ -207,22 +240,22 @@ yEXEC_dur_in_sec        (char *a_text, int *a_dur)
    case 'o' :  x_value *= 60 * 60 * 24 * 30;  break;
    case 'y' :  x_value *= 60 * 60 * 24 * 365; break;
    case '-' :  x_value *= 1;                  break;
-   default  :  *a_dur = 0; return rce;        break;
+   default  :  *r_dur = 0; return rce;        break;
    }
    /*---(save back)----------------------*/
-   *a_dur = round (x_value);
+   *r_dur = round (x_value);
    /*---(complete)-----------------------*/
    return 0;
 }
 
 char
-yexec_min_in_msec       (int a_dur, char a_min, int a_floor, int *a_mindur)
+yexec_min_in_msec       (int a_dur, char a_min, int a_floor, llong *r_mindur)
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
    char        rc          =    0;
    /*---(defense)------------------------*/
-   --rce;  if (a_mindur == NULL)  return rce;
+   --rce;  if (r_mindur == NULL)  return rce;
    /*---(defaults)-----------------------*/
    --rce;  if (a_dur < 0) {
       a_dur = 0;
@@ -232,33 +265,33 @@ yexec_min_in_msec       (int a_dur, char a_min, int a_floor, int *a_mindur)
    }
    /*---(minimum estimate)---------------*/
    --rce;  switch (a_min) {
-   case '=' : *a_mindur =  a_dur * 1.00;      break;
-   case '9' : *a_mindur =  a_dur * 0.90;      break;
-   case '8' : *a_mindur =  a_dur * 0.80;      break;  
-   case '7' : *a_mindur =  a_dur * 0.70;      break;  
-   case '6' : *a_mindur =  a_dur * 0.60;      break;  
-   case 'h' : *a_mindur =  a_dur * 0.50;      break;  
-   case 'q' : *a_mindur =  a_dur * 0.25;      break;  
-   case 't' : *a_mindur =  a_dur * 0.10;      break;  
+   case '=' : *r_mindur =  a_dur * 1.00;      break;
+   case '9' : *r_mindur =  a_dur * 0.90;      break;
+   case '8' : *r_mindur =  a_dur * 0.80;      break;  
+   case '7' : *r_mindur =  a_dur * 0.70;      break;  
+   case '6' : *r_mindur =  a_dur * 0.60;      break;  
+   case 'h' : *r_mindur =  a_dur * 0.50;      break;  
+   case 'q' : *r_mindur =  a_dur * 0.25;      break;  
+   case 't' : *r_mindur =  a_dur * 0.10;      break;  
    case 'z' :
    case '·' :
-   case '-' : *a_mindur =  0.00;              break;  
-   default  : *a_mindur =  0.00; rc = rce;    break;
+   case '-' : *r_mindur =  0.00;              break;  
+   default  : *r_mindur =  0.00; rc = rce;    break;
    }
    /*---(correct)------------------------*/
-   if (*a_mindur < a_floor)  *a_mindur = a_floor;
+   if (*r_mindur < a_floor)  *r_mindur = a_floor;
    /*---(complete)-----------------------*/
    return rc;
 }
 
 char
-yexec_max_in_msec       (int a_dur, char a_max, int a_mindur, int *a_maxdur)
+yexec_max_in_msec       (int a_dur, char a_max, int a_mindur, llong *r_maxdur)
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
    char        rc          =    0;
    /*---(defense)------------------------*/
-   --rce;  if (a_maxdur == NULL)  return rce;
+   --rce;  if (r_maxdur == NULL)  return rce;
    /*---(defaults)-----------------------*/
    --rce;  if (a_dur < 0) {
       a_max = '-';
@@ -268,22 +301,22 @@ yexec_max_in_msec       (int a_dur, char a_max, int a_mindur, int *a_maxdur)
    }
    /*---(minimum estimate)---------------*/
    --rce;  switch (a_max) {
-   case '=' : *a_maxdur =  a_dur * 1.00;      break;
-   case '1' : *a_maxdur =  a_dur * 1.10;      break;
-   case '2' : *a_maxdur =  a_dur * 1.20;      break;  
-   case '3' : *a_maxdur =  a_dur * 1.30;      break;  
-   case '4' : *a_maxdur =  a_dur * 1.40;      break;  
-   case 'H' : *a_maxdur =  a_dur * 1.50;      break;  
-   case 'D' : *a_maxdur =  a_dur * 2.00;      break;  
-   case 'T' : *a_maxdur =  a_dur * 3.00;      break;  
+   case '=' : *r_maxdur =  a_dur * 1.00;      break;
+   case '1' : *r_maxdur =  a_dur * 1.10;      break;
+   case '2' : *r_maxdur =  a_dur * 1.20;      break;  
+   case '3' : *r_maxdur =  a_dur * 1.30;      break;  
+   case '4' : *r_maxdur =  a_dur * 1.40;      break;  
+   case 'H' : *r_maxdur =  a_dur * 1.50;      break;  
+   case 'D' : *r_maxdur =  a_dur * 2.00;      break;  
+   case 'T' : *r_maxdur =  a_dur * 3.00;      break;  
    case 'X' :
    case '·' :
-   case '-' : *a_maxdur =   900000;           break;   /* 15min */
-   default  : *a_maxdur =   900000; rc = rce; break;   /* 15min */
+   case '-' : *r_maxdur = (llong) 99999999;           break;   /* 28hrs */
+   default  : *r_maxdur = (llong) 99999999; rc = rce; break;   /* 28hrs */
    }
    /*---(correct)------------------------*/
-   if (*a_maxdur > 86400001)    *a_maxdur = 86400001;  /* 24hrs */
-   if (*a_maxdur < a_mindur)    *a_maxdur = a_mindur;
+   if (*r_maxdur > 99999999)    *r_maxdur = (llong) 99999999;  /* 28hrs */
+   if (*r_maxdur < a_mindur)    *r_maxdur = a_mindur;
    /*---(complete)-----------------------*/
    return rc;
 }
@@ -300,7 +333,7 @@ char   s_terse     [LEN_HUND]  = "";
 char   s_fancy     [LEN_FULL]  = "";
 
 char
-yexec__findflag         (char a_cat, char a_val, char *a_real)
+yexec__findflag         (char a_cat, char a_val, char *r_real)
 {
    /*---(locals)-----------+-----+-----+-*/
    int         i           =    0;
@@ -314,7 +347,7 @@ yexec__findflag         (char a_cat, char a_val, char *a_real)
       if (s_flags [i].c != a_cat)      continue;
       if (s_flags [i].v != a_val)      continue;
       /*---(save-back)-------------------*/
-      if (a_real != NULL)  *a_real = s_flags [i].v;
+      if (r_real != NULL)  *r_real = s_flags [i].v;
       if (s_last != 'g') {
          if (a_cat > 0)  ystrlcat (s_terse, BOLD_OFF, LEN_HUND);
          ystrlcat (s_terse, BOLD_GRN, LEN_HUND);
@@ -332,7 +365,7 @@ yexec__findflag         (char a_cat, char a_val, char *a_real)
       s_last = 'g';
       return 0;
    }
-   if (a_real != NULL)  *a_real = '-';
+   if (r_real != NULL)  *r_real = '-';
    if (s_last != 'e')  ystrlcat (s_terse, BOLD_ERR, LEN_HUND);
    sprintf (t, "%c", a_val);
    ystrlcat (s_terse, t, LEN_HUND);
@@ -345,15 +378,15 @@ yexec__findflag         (char a_cat, char a_val, char *a_real)
 }
 
 char
-yEXEC_flags_more        (int a_dur, int a_floor, char *a_flags, char *a_value, char *a_track, char *a_rolling, char *a_strict, char *a_min, int *a_mindur, char *a_max, int *a_maxdur, char *a_remedy, char *a_flex, char *a_throttle, char *a_cpu, char *a_disk, char *a_net)
+yEXEC_flags_more        (int a_dur, int a_floor, char a_flags [LEN_LABEL], char *r_value, char *r_track, char *r_rolling, char *r_strict, char *r_min, llong *r_mindur, char *r_max, llong *r_maxdur, char *r_remedy, char *r_flex, char *r_throttle, char *r_cpu, char *r_disk, char *r_net)
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
    char        rc          =    0;
    char        x_final     =    0;
    int         x_len       =    0;
-   int         x_min       =    0;
-   int         x_max       =    0;
+   llong       x_min       =    0;
+   llong       x_max       =    0;
    char        i           =    0;
    char        j           =    0;
    char        c           =  '-';
@@ -362,20 +395,20 @@ yEXEC_flags_more        (int a_dur, int a_floor, char *a_flags, char *a_value, c
    char        t           [LEN_LABEL] = "";
    char       *p           = NULL;
    /*---(defaults)-----------------------*/
-   if (a_value    != NULL)  *a_value    = '·';
-   if (a_track    != NULL)  *a_track    = '·';
-   if (a_rolling  != NULL)  *a_rolling  = '´';
-   if (a_strict   != NULL)  *a_strict   = '·';
-   if (a_min      != NULL)  *a_min      = '·';
-   if (a_mindur   != NULL)  *a_mindur   =   0;
-   if (a_max      != NULL)  *a_max      = '·';
-   if (a_maxdur   != NULL)  *a_maxdur   = 9999999;
-   if (a_remedy   != NULL)  *a_remedy   = '·';
-   if (a_flex     != NULL)  *a_flex     = '·';
-   if (a_throttle != NULL)  *a_throttle = '·';
-   if (a_cpu      != NULL)  *a_cpu      = '·';
-   if (a_disk     != NULL)  *a_disk     = '·';
-   if (a_net      != NULL)  *a_net      = '·';
+   if (r_value    != NULL)  *r_value    = '·';
+   if (r_track    != NULL)  *r_track    = '·';
+   if (r_rolling  != NULL)  *r_rolling  = '´';
+   if (r_strict   != NULL)  *r_strict   = '·';
+   if (r_min      != NULL)  *r_min      = '·';
+   if (r_mindur   != NULL)  *r_mindur   =   0;
+   if (r_max      != NULL)  *r_max      = '·';
+   if (r_maxdur   != NULL)  *r_maxdur   = 99999999;
+   if (r_remedy   != NULL)  *r_remedy   = '·';
+   if (r_flex     != NULL)  *r_flex     = '·';
+   if (r_throttle != NULL)  *r_throttle = '·';
+   if (r_cpu      != NULL)  *r_cpu      = '·';
+   if (r_disk     != NULL)  *r_disk     = '·';
+   if (r_net      != NULL)  *r_net      = '·';
    /*---(prepare)------------------------*/
    s_last = '-';
    ystrlcpy (s_terse, "", LEN_HUND);
@@ -395,69 +428,69 @@ yEXEC_flags_more        (int a_dur, int a_floor, char *a_flags, char *a_value, c
    }
    rc = yexec__findflag (0, c, &x_real);
    --rce;  if (rc < 0)  x_final = rce;
-   if (a_value   != NULL)  *a_value = x_real;
+   if (r_value   != NULL)  *r_value = x_real;
    /*---(tracking)-----------------------*/
    c = x_flags [i++];
    rc = yexec__findflag (1, c, &x_real);
    --rce;  if (rc < 0)  x_final = rce;
-   if (a_track   != NULL)  *a_track   = x_real;
+   if (r_track   != NULL)  *r_track   = x_real;
    /*---(rolling)------------------------*/
    c = x_flags [i++];
    if (strchr ("-·", c) != NULL)  c = '´';
    rc = yexec__findflag (2, c, &x_real);
    --rce;  if (rc < 0)  x_final = rce;
-   if (a_rolling != NULL)  *a_rolling = x_real;
+   if (r_rolling != NULL)  *r_rolling = x_real;
    /*---(strictness)---------------------*/
    c = x_flags [i++];
    rc = yexec__findflag (3, c, &x_real);
    --rce;  if (rc < 0)  x_final = rce;
-   if (a_strict  != NULL)  *a_strict  = x_real;
+   if (r_strict  != NULL)  *r_strict  = x_real;
    /*---(minimum estimate)---------------*/
    c = x_flags [i++];
    rc = yexec__findflag (4, c, &x_real);
    --rce;  if (rc < 0)  x_final = rce;
-   if (a_min     != NULL)  *a_min     = x_real;
+   if (r_min     != NULL)  *r_min     = x_real;
    rc = yexec_min_in_msec (a_dur, x_real, a_floor, &x_min);
    --rce;  if (rc < 0)  x_final = rce;
-   else if (a_mindur  != NULL)  *a_mindur = x_min;
+   else if (r_mindur  != NULL)  *r_mindur = x_min;
    /*---(maximum estimate)---------------*/
    c = x_flags [i++];
    rc = yexec__findflag (5, c, &x_real);
    --rce;  if (rc < 0)  x_final = rce;
-   if (a_max     != NULL)  *a_max     = x_real;
+   if (r_max     != NULL)  *r_max     = x_real;
    rc = yexec_max_in_msec (a_dur, x_real, x_min  , &x_max);
    --rce;  if (rc < 0)  x_final = rce;
-   else if (a_maxdur  != NULL)  *a_maxdur = x_max;
-   /*---(recovery)-----------------------*/
+   else if (r_maxdur  != NULL)  *r_maxdur = x_max;
+   /*---(remedy)-------------------------*/
    c = x_flags [i++];
    rc = yexec__findflag (6, c, &x_real);
    --rce;  if (rc < 0)  x_final = rce;
-   if (a_remedy  != NULL)  *a_remedy  = x_real;
+   if (r_remedy  != NULL)  *r_remedy  = x_real;
    /*---(flexibility)--------------------*/
    c = x_flags [i++];
    rc = yexec__findflag (7, c, &x_real);
    --rce;  if (rc < 0)  x_final = rce;
-   if (a_flex    != NULL)  *a_flex  = x_real;
+   if (r_flex    != NULL)  *r_flex  = x_real;
    /*---(throttling)---------------------*/
    c = x_flags [i++];
    rc = yexec__findflag (8, c, &x_real);
    --rce;  if (rc < 0)  x_final = rce;
-   if (a_throttle != NULL)  *a_throttle = x_real;
+   if (r_throttle != NULL)  *r_throttle = x_real;
    /*---(cpu use)------------------------*/
    c = x_flags [i++];
    rc = yexec__findflag (9, c, &x_real);
    --rce;  if (rc < 0)  x_final = rce;
-   if (a_cpu      != NULL)  *a_cpu      = x_real;
+   if (r_cpu      != NULL)  *r_cpu      = x_real;
    /*---(disk use)-----------------------*/
    c = x_flags [i++];
    rc = yexec__findflag (10, c, &x_real);
    --rce;  if (rc < 0)  x_final = rce;
-   if (a_disk     != NULL)  *a_disk     = x_real;
+   if (r_disk     != NULL)  *r_disk     = x_real;
    /*---(net use)------------------------*/
    c = x_flags [i++];
    rc = yexec__findflag (11, c, &x_real);
    --rce;  if (rc < 0)  x_final = rce;
-   if (a_net      != NULL)  *a_net      = x_real;
+   if (r_net      != NULL)  *r_net      = x_real;
    /*---(wrap)---------------------------*/
    ystrlcat (s_terse, BOLD_OFF, LEN_HUND);
    ystrlcat (s_fancy, BOLD_OFF, LEN_FULL);
@@ -467,17 +500,17 @@ yEXEC_flags_more        (int a_dur, int a_floor, char *a_flags, char *a_value, c
 }
 
 char
-yEXEC_flags_feedback    (char a_terse [LEN_HUND], char a_fancy [LEN_FULL])
+yEXEC_flags_feedback    (char r_terse [LEN_HUND], char r_fancy [LEN_FULL])
 {
-   if (a_terse != NULL)  ystrlcpy (a_terse, s_terse, LEN_HUND);
-   if (a_fancy != NULL)  ystrlcpy (a_fancy, s_fancy, LEN_FULL);
+   if (r_terse != NULL)  ystrlcpy (r_terse, s_terse, LEN_HUND);
+   if (r_fancy != NULL)  ystrlcpy (r_fancy, s_fancy, LEN_FULL);
    return 0;
 }
 
 char
-yEXEC_flags             (int a_dur, int a_floor, char *a_flags, char *a_value, char *a_track, char *a_rolling, char *a_strict, char *a_min, int *a_mindur, char *a_max, int *a_maxdur, char *a_remedy)
+yEXEC_flags             (int a_dur, int a_floor, char a_flags [LEN_LABEL], char *r_value, char *r_track, char *r_rolling, char *r_strict, char *r_min, llong *r_mindur, char *r_max, llong *r_maxdur, char *r_remedy)
 {
-   return yEXEC_flags_more (a_dur, a_floor, a_flags, a_value, a_track, a_rolling, a_strict, a_min, a_mindur, a_max, a_maxdur, a_remedy, NULL, NULL, NULL, NULL, NULL);
+   return yEXEC_flags_more (a_dur, a_floor, a_flags, r_value, r_track, r_rolling, r_strict, r_min, r_mindur, r_max, r_maxdur, r_remedy, NULL, NULL, NULL, NULL, NULL);
 }
 
 

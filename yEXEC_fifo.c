@@ -1,6 +1,39 @@
-/*============================----beg-of-source---============================*/
-#include   "yEXEC.h"
-#include   "yEXEC_priv.h"
+/*============================[[    beg-code    ]]============================*/
+/*········´ ´·············headers·´ ´·········································*/
+#include    "yEXEC.h"
+#include    "yEXEC_priv.h"
+/*········´ ´·····················´ ´·········································*/
+
+
+
+/*===[[ GNU GENERAL PUBLIC LICENSE (GPL) ]]===================================*/
+/*´´·········1·········2·········3·········4·········5·········6·········7·········8  */
+
+#define  P_COPYRIGHT   \
+   "copyright (c) 2011 robert.s.heatherly at balsashrike at gmail dot com"
+
+#define  P_LICENSE     \
+   "the only place you could have gotten this code is my github, my website,¦"   \
+   "or illegal sharing. given that, you should be aware that this is GPL licensed."
+
+#define  P_COPYLEFT    \
+   "the GPL COPYLEFT REQUIREMENT means any modifications or derivative works¦"   \
+   "must be released under the same GPL license, i.e, must be free and open."
+
+#define  P_INCLUDE     \
+   "the GPL DOCUMENTATION REQUIREMENT means that you must include the original¦" \
+   "copyright notice and the full licence text with any resulting anything."
+
+#define  P_AS_IS       \
+   "the GPL NO WARRANTY CLAUSE means the software is provided without any¦"      \
+   "warranty and the author cannot be held liable for damages."
+
+#define  P_THEFT       \
+   "if you knowingly violate the spirit of these ideas, i suspect you might "    \
+   "find any number of freedom-minded hackers may take it quite personally ;)"
+
+/*´´·········1·········2·········3·········4·········5·········6·········7·········8  */
+/*===[[ GNU GENERAL PUBLIC LICENSE (GPL) ]]===================================*/
 
 
 static   char    s_fifo   [LEN_PATH] = "";
@@ -8,7 +41,7 @@ static   char    s_fd     = -1;
 
 
 char         /*--> verify and create fifo ------------------------------------*/
-yexec_fifo__verify      (char a_force, cchar a_name [LEN_PATH])
+yexec_fifo__verify      (char a_force, char a_name [LEN_PATH])
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
@@ -97,10 +130,10 @@ yexec_fifo__verify      (char a_force, cchar a_name [LEN_PATH])
    return x_exist;
 }
 
-char yEXEC_fifo_create  (cchar a_name [LEN_PATH]) { return yexec_fifo__verify ('y', a_name); }
+char yEXEC_fifo_create  (char a_name [LEN_PATH]) { return yexec_fifo__verify ('y', a_name); }
 
 char
-yexec_fifo__open        (cchar a_name [LEN_PATH])
+yexec_fifo__open        (char a_name [LEN_PATH])
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
@@ -165,7 +198,7 @@ yexec_fifo__close       (void)
 char yEXEC_fifo_nolisten   (void) { return yexec_fifo__close (); }
 
 char
-yexec_fifo__listener    (cchar a_recd [LEN_RECD])
+yexec_fifo__listener    (char a_recd [LEN_RECD])
 {
    FILE       *f           = NULL;
    f = fopen ("/tmp/test.fifo.output", "at");
@@ -323,7 +356,7 @@ yEXEC_fifo_listen       (char a_name [LEN_HUND], char r_recd [LEN_RECD])
 }
 
 char
-yEXEC_fifo_destroy      (cchar a_name [LEN_PATH])
+yEXEC_fifo_destroy      (char a_name [LEN_PATH])
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
@@ -359,7 +392,7 @@ yEXEC_fifo_destroy      (cchar a_name [LEN_PATH])
 }
 
 char
-yEXEC_fifo_speak        (cchar a_name [LEN_PATH], cchar a_recd [LEN_RECD])
+yEXEC_fifo_speak        (char a_name [LEN_PATH], char a_recd [LEN_RECD])
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;

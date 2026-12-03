@@ -1,6 +1,39 @@
 /*============================[[    beg-code    ]]============================*/
-#include   "yEXEC.h"
-#include   "yEXEC_priv.h"
+/*········´ ´·············headers·´ ´·········································*/
+#include    "yEXEC.h"
+#include    "yEXEC_priv.h"
+/*········´ ´·····················´ ´·········································*/
+
+
+
+/*===[[ GNU GENERAL PUBLIC LICENSE (GPL) ]]===================================*/
+/*´´·········1·········2·········3·········4·········5·········6·········7·········8  */
+
+#define  P_COPYRIGHT   \
+   "copyright (c) 2011 robert.s.heatherly at balsashrike at gmail dot com"
+
+#define  P_LICENSE     \
+   "the only place you could have gotten this code is my github, my website,¦"   \
+   "or illegal sharing. given that, you should be aware that this is GPL licensed."
+
+#define  P_COPYLEFT    \
+   "the GPL COPYLEFT REQUIREMENT means any modifications or derivative works¦"   \
+   "must be released under the same GPL license, i.e, must be free and open."
+
+#define  P_INCLUDE     \
+   "the GPL DOCUMENTATION REQUIREMENT means that you must include the original¦" \
+   "copyright notice and the full licence text with any resulting anything."
+
+#define  P_AS_IS       \
+   "the GPL NO WARRANTY CLAUSE means the software is provided without any¦"      \
+   "warranty and the author cannot be held liable for damages."
+
+#define  P_THEFT       \
+   "if you knowingly violate the spirit of these ideas, i suspect you might "    \
+   "find any number of freedom-minded hackers may take it quite personally ;)"
+
+/*´´·········1·········2·········3·········4·········5·········6·········7·········8  */
+/*===[[ GNU GENERAL PUBLIC LICENSE (GPL) ]]===================================*/
 
 
 /*
@@ -48,9 +81,9 @@ char        s_symlink   = '-';
 
 
 /*====================------------------------------------====================*/
-/*===----                             parsing                          ----===*/
+/*===----                        support functions                     ----===*/
 /*====================------------------------------------====================*/
-static void      o___BASICS__________________o (void) {;}
+static void      o___SUPPORT_________________o (void) {;}
 
 char
 yexec_unpoint           (char *a_ptr [])
@@ -79,13 +112,13 @@ yexec_unpoint           (char *a_ptr [])
 }
 
 char
-yexec_arg               (char *a_src)
+yexec_arg               (char a_cmd [LEN_RECD])
 {
    char        rc          =    0;
    char        rc2         =    0;
    DEBUG_YEXEC  yLOG_enter   (__FUNCTION__);
    yURG_err_clear ();
-   rc = ystrlparse (a_src, s_argw, s_argf, MAX_ARGV, &s_argc, s_argv, LEN_RECD);
+   rc = ystrlparse (a_cmd, s_argw, s_argf, MAX_ARGV, &s_argc, s_argv, LEN_RECD);
    DEBUG_YEXEC  yLOG_value   ("parse"     , rc);
    if (rc < 0) {
       rc2 = yURG_err ('f', "command line string was unparsable");
@@ -96,13 +129,13 @@ yexec_arg               (char *a_src)
 }
 
 char
-yexec_env               (char *a_src)
+yexec_env               (char a_cmd [LEN_RECD])
 {
    char        rc          =    0;
    char        rc2         =    0;
    DEBUG_YEXEC  yLOG_enter   (__FUNCTION__);
    yURG_err_clear ();
-   rc = ystrlparse (a_src, s_envw, s_envf, MAX_ARGV, &s_envc, s_envp, LEN_RECD);
+   rc = ystrlparse (a_cmd, s_envw, s_envf, MAX_ARGV, &s_envc, s_envp, LEN_RECD);
    DEBUG_YEXEC  yLOG_value   ("parse"     , rc);
    if (rc < 0) {
       rc2 = yURG_err ('f', "environment description string was unparsable");
@@ -111,6 +144,13 @@ yexec_env               (char *a_src)
    DEBUG_YEXEC  yLOG_exit    (__FUNCTION__);
    return rc;
 }
+
+
+
+/*====================------------------------------------====================*/
+/*===----                      detailed functions                      ----===*/
+/*====================------------------------------------====================*/
+static void      o___DETAILS_________________o (void) {;}
 
 char       /*--> verify file existance ---------------------------------------*/
 yexec__command          (void)
@@ -283,7 +323,7 @@ yexec__onpath           (void)
 }
 
 char
-yexec__validate         (char *a_title, char *a_user, char *a_cmd, char a_shell, char a_path, char *a_output)
+yexec__validate         (char a_title [LEN_LABEL], char a_user [LEN_USER], char a_cmd [LEN_RECD], char a_shell, char a_path, char a_output [LEN_RECD])
 {
    /*---(locals)-----------+-----+-----+-*/
    int         rce         =  -10;
@@ -392,7 +432,7 @@ yexec__validate         (char *a_title, char *a_user, char *a_cmd, char a_shell,
 }
 
 int
-yexec__fork             (char *a_title, char a_fork)
+yexec__fork             (char a_title [LEN_LABEL], char a_fork)
 {
    /*---(locals)-----------+-----------+-*/
    int         rc          =    0;
@@ -429,7 +469,7 @@ yexec__fork             (char *a_title, char a_fork)
 }
 
 char
-yexec__environ          (FILE *a_file, char *a_user, char a_fork, FILE *a_out)
+yexec__environ          (FILE *a_file, char a_user [LEN_USER], char a_fork, FILE *a_out)
 {
    /*---(locals)-----------+-----+-----+-*/
    int         rce         =  -10;
@@ -528,8 +568,15 @@ yexec__environ          (FILE *a_file, char *a_user, char a_fork, FILE *a_out)
    return 0;
 }
 
+
+
+/*====================------------------------------------====================*/
+/*===----                        execute process                       ----===*/
+/*====================------------------------------------====================*/
+static void      o___EXECUTE_________________o (void) {;}
+
 char         /*--> early validation of key fields ----------------------------*/
-yEXEC_runable      (char *a_title, char *a_user, char  *a_cmd, char a_path)
+yEXEC_runable      (char a_title [LEN_LABEL], char a_user [LEN_USER], char  a_cmd [LEN_RECD], char a_path)
 {
    char        rc          =    0;
    DEBUG_YEXEC  yLOG_enter   (__FUNCTION__);
@@ -539,7 +586,7 @@ yEXEC_runable      (char *a_title, char *a_user, char  *a_cmd, char a_path)
 }
 
 int              /* [------] execute a specific command ----------------------*/
-yEXEC_full         (char *a_title, char *a_user, char  *a_cmd, char a_shell, char a_path, char a_fork, char *a_output)
+yEXEC_full         (char a_title [LEN_LABEL], char a_user [LEN_USER], char  a_cmd [LEN_RECD], char a_shell, char a_path, char a_fork, char a_output [LEN_RECD])
 {
    /*---(locals)-----------+-----------+-*/
    int         rce         =  -10;
@@ -614,27 +661,34 @@ yEXEC_full         (char *a_title, char *a_user, char  *a_cmd, char a_shell, cha
 }
 
 int
-yEXEC_run          (char *a_title, char *a_user, char *a_cmd)
+yEXEC_run          (char a_title [LEN_LABEL], char a_user [LEN_USER], char a_cmd [LEN_RECD])
 {
    return yEXEC_full (a_title, a_user, a_cmd, YEXEC_DASH, YEXEC_FULL, YEXEC_FORK, YEXEC_UNIT);
 }
 
 int
-yEXEC_tight        (char *a_title, char *a_user, char *a_cmd)
+yEXEC_tight        (char a_title [LEN_LABEL], char a_user [LEN_USER], char a_cmd [LEN_RECD])
 {
    return yEXEC_full (a_title, a_user, a_cmd, YEXEC_DASH, YEXEC_TIGHT, YEXEC_FORK, YEXEC_UNIT);
 }
 
 int
-yEXEC_quick        (char *a_cmd)
+yEXEC_quick        (char a_cmd [LEN_RECD])
 {
    char        x_user      [LEN_LABEL] = "";
    yEXEC_whoami (NULL, NULL, NULL, NULL, NULL, x_user, NULL, NULL, NULL, NULL);
    return yEXEC_full ("quick", x_user, a_cmd, YEXEC_DASH, YEXEC_FULL, YEXEC_FORK, YEXEC_UNIT);
 }
 
+
+
+/*====================------------------------------------====================*/
+/*===----                         verify process                       ----===*/
+/*====================------------------------------------====================*/
+static void      o___VERIFY__________________o (void) {;}
+
 char         /*--> verify status of a running job --------[ ------ [ ------ ]-*/
-yEXEC_verify       (char *a_title, int a_rpid, int *a_rc2, float *a_csec)
+yEXEC_verify       (char a_title [LEN_LABEL], int a_rpid, int *a_rc2, float *a_csec)
 {
    /*---(locals)-------------------------*/
    int       rc        =    0;
@@ -813,7 +867,7 @@ yEXEC_timing            (int a_rpid, char a_strict, int a_max, int a_dur, int a_
 }
 
 char
-yEXEC_detail            (char a_rc, int a_rc2, char *a_desc)
+yEXEC_detail            (char a_rc, int a_rc2, char a_desc [LEN_DESC])
 {
    if (a_desc == NULL)  return -1;
    switch (a_rc) {
@@ -896,8 +950,15 @@ yEXEC_detail            (char a_rc, int a_rc2, char *a_desc)
    return 0;
 }
 
+
+
+/*====================------------------------------------====================*/
+/*===----                          find process                        ----===*/
+/*====================------------------------------------====================*/
+static void      o___FIND____________________o (void) {;}
+
 char             /* [------] find a running job by name ----------------------*/
-yexec_duplicate         (char *a_func, char a_name [LEN_TITLE], int a_mypid, int *r_rpid)
+yexec_duplicate         (char a_func [LEN_TITLE], char a_name [LEN_TITLE], int a_mypid, int *r_rpid)
 {
    /*---(locals)-----------+-----+-----+-*/
    int         rce         =  -10;
