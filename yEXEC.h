@@ -184,13 +184,13 @@ char*       yEXEC_version           (void);
 
 /*===[[ yEXEC_data.c ]]=======================================================*/
 /*········´ ´··············single·´ ´·········································*/
-char        yEXEC_proc_data         (short a_rpid, char r_public [LEN_TITLE], char r_cmdline [LEN_RECD], char *r_state, int *r_ppid);
+char        yEXEC_proc_data         (int a_rpid, char r_public [LEN_TITLE], char r_cmdline [LEN_RECD], long *r_winid, char r_tty [LEN_LABEL], char r_theia_bg [LEN_TERSE], char r_theia_fg [LEN_SHORT], char *r_state, int *r_ppid);
 /*········´ ´···············eterm·´ ´·········································*/
-char        yEXEC_proc_eterm        (short a_rpid, int *r_uid, char r_home [LEN_PATH], char r_pwd [LEN_PATH], char *r_cabbr, char r_cname [LEN_TERSE], char *r_stype, char r_shex [LEN_TERSE], char *r_rows, char *r_cols);
-char        yEXEC_find_my_eterm     (short a_rpid, int *a_eterm);
-char        yEXEC_find_eterm_use    (short a_rpid, char *a_lvl, int *a_lowest, char a_pubname [LEN_TITLE], char a_cmdline [LEN_RECD]);
+char        yEXEC_proc_eterm        (int a_rpid, int *r_uid, char r_home [LEN_PATH], char r_pwd [LEN_PATH], char *r_cabbr, char r_cname [LEN_TERSE], char *r_stype, char r_shex [LEN_TERSE], char *r_rows, char *r_cols);
+char        yEXEC_find_my_eterm     (int a_rpid, int *a_eterm);
+char        yEXEC_find_eterm_use    (int a_rpid, char *r_lvl, int *r_lowest, char r_pubname [LEN_TITLE], char r_cmdline [LEN_RECD]);
 /*········´ ´·············walking·´ ´·········································*/
-char        yEXEC_data_filter       (short a_rpid, char a_pubname [LEN_TITLE], short a_ppid, void *f_callback);
+char        yEXEC_data_filter       (int a_rpid, char a_pubname [LEN_TITLE], int a_ppid, void *f_callback);
 char        yEXEC_data_windows      (void *f_callback);
 /*········´ ´················DONE·´ ´·········································*/
 

@@ -89,8 +89,8 @@ char        yexec_uparse            (char a_cmd [LEN_FULL], char *r_argc, char *
 int         yexec_ufork             (char a_cmd [LEN_FULL]);
 char        yexec_uwait             (int a_rpid, char r_label [LEN_LABEL]);
 /*········· ´······················ ´·········································*/
-char*       yexec_uage              (ullong a_beg, ullong a_end, char c_fmt);
-char*       yexec_usize             (ullong a_bytes, char c_fmt);
+/*> char*       yexec_uage              (ullong a_beg, ullong a_end, char c_fmt);     <*/
+/*> char*       yexec_usize             (ullong a_bytes, char c_fmt);                 <*/
 /*········· ´······················ ´·········································*/
 
 

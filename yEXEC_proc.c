@@ -1076,6 +1076,74 @@ yEXEC_duplicate         (char a_name [LEN_LABEL], int a_mypid, int *r_rpid)
    return x_running;
 }
 
+char
+yEXEC_only_one        (char a_name [LEN_LABEL], int a_mypid, float a_secs, char a_tries)
+{
+   /*---(locals)-------------------------*/
+   char        rce         =    0;
+   char        rc          =    0;
+   char        c           =    0;
+   char        x_tries     =    0;
+   tTSPEC      t;
+   int         i           =    0;
+   /*---(header)-------------------------*/
+   DEBUG_YEXEC   yLOG_enter    (__FUNCTION__);
+   /*---(get pid)------------------------*/
+   DEBUG_YEXEC   yLOG_point    ("a_name"    , a_name);
+   --rce;  if (a_name == NULL) {
+      DEBUG_YEXEC   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   DEBUG_YEXEC   yLOG_info     ("a_name"    , a_name);
+   DEBUG_YEXEC   yLOG_value    ("a_mypid"   , a_mypid);
+   --rce;  if (a_mypid <= 0) {
+      DEBUG_YEXEC   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   DEBUG_YEXEC   yLOG_double   ("a_secs"    , a_secs);
+   --rce;  if (a_secs <= 0 || a_secs >= 1.0) {
+      DEBUG_YEXEC   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   DEBUG_YEXEC   yLOG_value    ("a_tries"   , a_tries);
+   --rce;  if (a_tries <= 0 || a_tries > 20) {
+      DEBUG_YEXEC   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   /*---(set intervolt)------------------*/
+   t.tv_sec  = 0;
+   t.tv_nsec = a_tries * 1000000000;
+   DEBUG_YEXEC   yLOG_value    ("tv_nsec"   , t.tv_nsec);
+   /*---(check on duplicate)-------------*/
+   --rce;  for (i == 0; i < a_tries; ++i) {
+      /*---(check)-----------------------*/
+      ++x_tries;
+      c = yEXEC_duplicate (P_BASENAME, a_mypid, NULL);
+      DEBUG_YEXEC   yLOG_value    ("duplicate" , c);
+      if (c < 0) {
+         DEBUG_YEXEC   yLOG_exitr   (__FUNCTION__, rce);
+         return rce;
+      }
+      if (c == 0)  break;
+      /*---(sleep)-----------------------*/
+      rc = nanosleep (&t, NULL);
+      DEBUG_YEXEC   yLOG_value    ("nanosleep" , rc);
+      if (rc < 0) {
+         DEBUG_YEXEC   yLOG_exitr   (__FUNCTION__, rce);
+         return rce;
+      }
+      /*---(done)------------------------*/
+   }
+   /*---(check on duplicate)-------------*/
+   --rce;  if (c != 0) {
+      DEBUG_YEXEC   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   /*---(complete)-----------------------*/
+   DEBUG_YEXEC   yLOG_exit     (__FUNCTION__);
+   return x_tries;
+}
+
 
 
 /*====================------------------------------------====================*/

@@ -84,8 +84,8 @@
 /*········· ··········· ´·····························´········································*/
 #define     P_VERMAJOR  "1.--, improvements for next generation tools"
 #define     P_VERMINOR  "1.3-, supporting charybdis and scripting"
-#define     P_VERNUM    "1.3j"
-#define     P_VERTXT    "moved references to ystrl2hex to yconv_2hex, included yCONV"
+#define     P_VERNUM    "1.3k"
+#define     P_VERTXT    "updated some data functions for theia"
 /*········· ··········· ´·····························´········································*/
 #define     P_PRIORITY  "direct, simple, brief, vigorous, and lucid (h.w. fowler)"
 #define     P_PRINCIPAL "[grow a set] and build your wings on the way down (r. bradbury)"
@@ -129,6 +129,7 @@
 #include    <yURG.h>                /* CUSTOM : heatherly debugging framework */
 #include    <ySTR.h>                /* CUSTOM : heatherly string handling     */
 #include    <yENV.h>
+#include    <yCONV.h>               /* HEATHERLY : human-accessable numbers   */
 /*········´ ´················solo·´ ´·········································*/
 #include    <yCOLOR_solo.h>         /* CUSTOM : heatherly color constants     */
 #include    <yDLST_solo.h>          /* CUSTOM : heatherly list constants      */
@@ -141,6 +142,7 @@
 typedef     struct passwd           tPASSWD;
 typedef     struct group            tGROUP;
 typedef     struct tm               tTIME;
+typedef     struct timespec         tTSPEC;
 typedef     struct dirent           tDIRENT;
 typedef     struct sigaction        tSIGACT;
 typedef     struct stat             tSTAT;
@@ -202,21 +204,21 @@ char*       yexec_base__unit        (char *a_question);
 
 /*===[[ yEXEC_data.c ]]=======================================================*/
 /*········´ ´··············single·´ ´·········································*/
-char        yexec_data__pubname     (short a_rpid, char a_unit, char r_public [LEN_TITLE]);
-char        yexec_data__cmdline     (short a_rpid, char a_unit, char r_cmdline [LEN_RECD]);
-char        yexec_data__environ     (short a_rpid, char a_unit, long *r_window);
-char        yexec_data__ppid        (short a_rpid, char a_unit, char *r_state, int *r_ppid);
-char        yEXEC_proc_data         (short a_rpid, char r_public [LEN_TITLE], char r_cmdline [LEN_RECD], char *r_state, int *r_ppid);
+char        yexec_data__pubname     (int a_rpid, char a_unit, char r_public [LEN_TITLE]);
+char        yexec_data__cmdline     (int a_rpid, char a_unit, char r_cmdline [LEN_RECD]);
+char        yexec_data__environ     (int a_rpid, char a_unit, long *r_window, char r_tty [LEN_LABEL], char r_theia_bg [LEN_TERSE], char r_theia_fg [LEN_SHORT]);
+char        yexec_data__ppid        (int a_rpid, char a_unit, char *r_state, int *r_ppid);
+char        yEXEC_proc_data         (int a_rpid, char r_public [LEN_TITLE], char r_cmdline [LEN_RECD], long *r_winid, char r_tty [LEN_LABEL], char r_theia_bg [LEN_TERSE], char r_theia_fg [LEN_SHORT], char *r_state, int *r_ppid);
 /*········´ ´···············eterm·´ ´·········································*/
-char        yexec_proc__eterm       (short a_rpid, char a_unit, int *r_uid, char r_home [LEN_PATH], char r_pwd [LEN_PATH], char *r_cabbr, char r_cname [LEN_TERSE], char *r_stype, char r_shex [LEN_TERSE], char *r_rows, char *r_cols);
-char        yEXEC_proc_eterm        (short a_rpid, int *r_uid, char r_home [LEN_PATH], char r_pwd [LEN_PATH], char *r_cabbr, char r_cname [LEN_TERSE], char *r_stype, char r_shex [LEN_TERSE], char *r_rows, char *r_cols);
-char        yEXEC_find_my_eterm     (short a_rpid, int *a_eterm);
-char        yexec_find_child        (short a_rpid, char a_pubname [LEN_TITLE], char a_cmdline [LEN_RECD], char a_state, short a_ppid);
-char        yEXEC_find_eterm_use    (short a_rpid, char *a_lvl, int *a_lowest, char a_pubname [LEN_TITLE], char a_cmdline [LEN_RECD]);
+char        yexec_proc__eterm       (int a_rpid, char a_unit, int *r_uid, char r_home [LEN_PATH], char r_pwd [LEN_PATH], char *r_cabbr, char r_cname [LEN_TERSE], char *r_stype, char r_shex [LEN_TERSE], char *r_rows, char *r_cols);
+char        yEXEC_proc_eterm        (int a_rpid, int *r_uid, char r_home [LEN_PATH], char r_pwd [LEN_PATH], char *r_cabbr, char r_cname [LEN_TERSE], char *r_stype, char r_shex [LEN_TERSE], char *r_rows, char *r_cols);
+char        yEXEC_find_my_eterm     (int a_rpid, int *a_eterm);
+char        yexec_find_child        (int a_rpid, char a_pubname [LEN_TITLE], char a_cmdline [LEN_RECD], char a_state, int a_ppid);
+char        yEXEC_find_eterm_use    (int a_rpid, char *r_lvl, int *r_lowest, char r_pubname [LEN_TITLE], char r_cmdline [LEN_RECD]);
 /*········´ ´·············walking·´ ´·········································*/
 char        yexec_data__open        (void);
 char        yexec_data__close       (void);
-char        yEXEC_data_filter       (short a_rpid, char a_pubname [LEN_TITLE], short a_ppid, void *f_callback);
+char        yEXEC_data_filter       (int a_rpid, char a_pubname [LEN_TITLE], int a_ppid, void *f_callback);
 char        yEXEC_data_windows      (void *f_callback);
 /*········´ ´················DONE·´ ´·········································*/
 
