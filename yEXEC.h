@@ -188,7 +188,7 @@ char        yEXEC_proc_data         (int a_rpid, char r_public [LEN_TITLE], char
 /*········´ ´···············eterm·´ ´·········································*/
 char        yEXEC_proc_eterm        (int a_rpid, int *r_uid, char r_home [LEN_PATH], char r_pwd [LEN_PATH], char *r_cabbr, char r_cname [LEN_TERSE], char *r_stype, char r_shex [LEN_TERSE], char *r_rows, char *r_cols);
 char        yEXEC_find_my_eterm     (int a_rpid, int *a_eterm);
-char        yEXEC_find_eterm_use    (int a_rpid, char *r_lvl, int *r_lowest, char r_pubname [LEN_TITLE], char r_cmdline [LEN_RECD]);
+char        yEXEC_find_eterm_use    (int a_rpid, char *r_lvl, int *r_upid, char r_pubname [LEN_TITLE], char r_cmdline [LEN_RECD], int *r_bash);
 /*········´ ´·············walking·´ ´·········································*/
 char        yEXEC_data_filter       (int a_rpid, char a_pubname [LEN_TITLE], int a_ppid, void *f_callback);
 char        yEXEC_data_windows      (void *f_callback);
@@ -247,6 +247,7 @@ char        yEXEC_detail            (char a_rc, int a_rc2, char a_desc [LEN_DESC
 /*········´ ´··············locate·´ ´·········································*/
 char        yEXEC_find              (char a_name [LEN_LABEL], int *r_rpid);
 char        yEXEC_duplicate         (char a_name [LEN_LABEL], int a_mypid, int *r_rpid);
+char        yEXEC_only_one          (char a_name [LEN_LABEL], int a_mypid, float a_secs, char a_tries);
 /*········´ ´·················???·´ ´·········································*/
 char        yEXEC_cpu_main          (long *a_utime, long *a_stime, long *a_idle);
 /*········´ ´················DONE·´ ´·········································*/

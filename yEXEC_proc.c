@@ -1077,7 +1077,7 @@ yEXEC_duplicate         (char a_name [LEN_LABEL], int a_mypid, int *r_rpid)
 }
 
 char
-yEXEC_only_one        (char a_name [LEN_LABEL], int a_mypid, float a_secs, char a_tries)
+yEXEC_only_one          (char a_name [LEN_LABEL], int a_mypid, float a_secs, char a_tries)
 {
    /*---(locals)-------------------------*/
    char        rce         =    0;
@@ -1112,13 +1112,13 @@ yEXEC_only_one        (char a_name [LEN_LABEL], int a_mypid, float a_secs, char 
    }
    /*---(set intervolt)------------------*/
    t.tv_sec  = 0;
-   t.tv_nsec = a_tries * 1000000000;
+   t.tv_nsec = a_secs * 1000000000;
    DEBUG_YEXEC   yLOG_value    ("tv_nsec"   , t.tv_nsec);
    /*---(check on duplicate)-------------*/
    --rce;  for (i == 0; i < a_tries; ++i) {
       /*---(check)-----------------------*/
       ++x_tries;
-      c = yEXEC_duplicate (P_BASENAME, a_mypid, NULL);
+      c = yEXEC_duplicate (a_name, a_mypid, NULL);
       DEBUG_YEXEC   yLOG_value    ("duplicate" , c);
       if (c < 0) {
          DEBUG_YEXEC   yLOG_exitr   (__FUNCTION__, rce);

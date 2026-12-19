@@ -193,7 +193,7 @@ yexec_data__env_var     (char a_env [LEN_HUGE], char a_var [LEN_TITLE], char r_s
       return 0;
    }
    /*---(isolate)-----------------------*/
-   l = q - p - x_len - 1;
+   l = q - p - x_len + 1;
    DEBUG_YEXEC   yLOG_value   ("l"         , l);
    ystrlcpy (x_str, p + x_len, l);
    DEBUG_YEXEC   yLOG_info    ("x_str"     , x_str);
@@ -342,6 +342,7 @@ yexec_data__environ     (int a_rpid, char a_unit, long *r_window, char r_tty [LE
    }
    l = strlen (x_env);
    if (x_env [l - 1] == '\n')  x_env [--l] = '\0';
+   DEBUG_YEXEC   yLOG_value   ("l"         , l);
    DEBUG_YEXEC   yLOG_info    ("x_env"     , x_env);
    /*---(find window)-------------------*/
    if (r_window != NULL) {
@@ -358,12 +359,12 @@ yexec_data__environ     (int a_rpid, char a_unit, long *r_window, char r_tty [LE
    /*---(find theia vars)---------------*/
    if (r_theia_bg != NULL) {
       rc = yexec_data__env_var  (x_env, "theia_bg", x_theia_bg, NULL);
-      DEBUG_YEXEC   yLOG_value   ("tty"       , rc);
+      DEBUG_YEXEC   yLOG_value   ("theia_bg"  , rc);
       DEBUG_YEXEC   yLOG_info    ("x_theia_bg", x_theia_bg);
    }
    if (r_theia_fg != NULL) {
       rc = yexec_data__env_var  (x_env, "theia_fg", x_theia_fg, NULL);
-      DEBUG_YEXEC   yLOG_value   ("tty"       , rc);
+      DEBUG_YEXEC   yLOG_value   ("theia_fg"  , rc);
       DEBUG_YEXEC   yLOG_info    ("x_theia_fg", x_theia_fg);
    }
    /*---(save-back)---------------------*/
@@ -650,7 +651,7 @@ yEXEC_find_my_eterm     (int a_rpid, int *r_eterm)
 }
 
 
-static int    s_rpid      =  0;
+static int      s_rpid      =  0;
 static char     s_pubname   [LEN_LABEL] = "";
 static char     s_cmdline   [LEN_RECD]  = "";
 static int      s_count     =  0;
@@ -661,7 +662,9 @@ yexec_find_child        (int a_rpid, char a_pubname [LEN_TITLE], char a_cmdline 
    /*---(header)------------------------*/
    DEBUG_YEXEC   yLOG_enter   (__FUNCTION__);
    s_rpid = a_rpid;
+   DEBUG_YEXEC   yLOG_value   ("a_rpid"    , a_rpid);
    ystrlcpy (s_pubname, a_pubname, LEN_TITLE);
+   DEBUG_YEXEC   yLOG_info    ("a_pudname" , a_pubname);
    ystrlcpy (s_cmdline, a_cmdline, LEN_RECD);
    ++s_count;
    DEBUG_YEXEC   yLOG_exit    (__FUNCTION__);
@@ -669,7 +672,7 @@ yexec_find_child        (int a_rpid, char a_pubname [LEN_TITLE], char a_cmdline 
 }
 
 char
-yEXEC_find_eterm_use    (int a_rpid, char *r_lvl, int *r_lowest, char r_pubname [LEN_TITLE], char r_cmdline [LEN_RECD])
+yEXEC_find_eterm_use    (int a_rpid, char *r_lvl, int *r_upid, char r_pubname [LEN_TITLE], char r_cmdline [LEN_RECD], int *r_bash)
 {
    /*---(locals)-----------+-----+-----+-*/
    int         rce         =  -10;
@@ -678,8 +681,15 @@ yEXEC_find_eterm_use    (int a_rpid, char *r_lvl, int *r_lowest, char r_pubname 
    int         x_ppid      =    0;
    char        x_pubname   [LEN_TITLE] = "";
    char        x_lvl       =   -1;
+   int         x_bash      =    0;
    /*---(header)------------------------*/
    DEBUG_YEXEC   yLOG_enter   (__FUNCTION__);
+   /*---(default)-----------------------*/
+   if (r_lvl     != NULL)  *r_lvl    = 0;
+   if (r_upid    != NULL)  *r_upid   = 0;
+   if (r_pubname != NULL)  strcpy (r_pubname, "");
+   if (r_cmdline != NULL)  strcpy (r_cmdline, "");
+   if (r_bash    != NULL)  *r_bash   = 0;
    /*---(prepare)-----------------------*/
    x_ppid  = a_rpid;
    s_rpid  = 0;
@@ -690,15 +700,18 @@ yEXEC_find_eterm_use    (int a_rpid, char *r_lvl, int *r_lowest, char r_pubname 
    while (s_count != 0) {
       s_count = 0;
       rc = yEXEC_data_filter (0, NULL, x_ppid, yexec_find_child);
-      DEBUG_FILE   yLOG_complex ("s_count"   , "%4d, %2d, %6d, %s, %s", rc, s_count, s_rpid, s_pubname, s_cmdline);
+      /*> DEBUG_YEXEC  yLOG_complex ("s_count"   , "%4d, %2d, %6d, %s, %s", rc, s_count, s_rpid, s_pubname, s_cmdline);   <*/
       x_ppid = s_rpid;
       ++x_lvl;
+      DEBUG_YEXEC  yLOG_complex ("s_count"   , "%4d, %2d, %6d, %s", rc, s_count, s_rpid, s_pubname);
+      if (x_lvl == 1) x_bash = s_rpid;
    }
    /*---(save back)---------------------*/
    if (r_lvl     != NULL)  *r_lvl    = x_lvl;
-   if (r_lowest  != NULL)  *r_lowest = s_rpid;
+   if (r_upid    != NULL)  *r_upid   = s_rpid;
    if (r_pubname != NULL)  ystrlcpy (r_pubname, s_pubname, LEN_TITLE);
    if (r_cmdline != NULL)  ystrlcpy (r_cmdline, s_cmdline, LEN_RECD);
+   if (r_bash    != NULL)  *r_bash   = x_bash;
    /*---(not found)---------------------*/
    DEBUG_YEXEC   yLOG_exitr   (__FUNCTION__, 0);
    return 0;
@@ -837,9 +850,18 @@ yEXEC_data_filter       (int a_rpid, char a_pubname [LEN_TITLE], int a_ppid, voi
       }
       /*---(figure out callback)---------*/
       x_call = '-';
-      if (a_pubname != NULL && strcmp (a_pubname, x_pubname) == 0)  x_call = 'y';
-      else if (a_rpid    != 0    && a_rpid == x_rpid)               x_call = 'y';
-      else if (a_ppid    != 0    && a_ppid == x_ppid)               x_call = 'y';
+      if (a_pubname != NULL && strcmp (a_pubname, x_pubname) == 0) {
+         DEBUG_YEXEC   yLOG_note    ("FOUND on pubname");
+         x_call = 'y';
+      }
+      else if (a_rpid    != 0    && a_rpid == x_rpid) {
+         DEBUG_YEXEC   yLOG_note    ("FOUND on rpid (its own pid)");
+         x_call = 'y';
+      }
+      else if (a_ppid    != 0    && a_ppid == x_ppid) {
+         DEBUG_YEXEC   yLOG_note    ("FOUND on ppid (parent's pid)");
+         x_call = 'y';
+      }
       if (x_call != 'y') {
          DEBUG_YEXEC   yLOG_note    ("ignore entry");
          continue;

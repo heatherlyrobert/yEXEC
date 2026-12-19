@@ -84,8 +84,8 @@
 /*········· ··········· ´·····························´········································*/
 #define     P_VERMAJOR  "1.--, improvements for next generation tools"
 #define     P_VERMINOR  "1.3-, supporting charybdis and scripting"
-#define     P_VERNUM    "1.3k"
-#define     P_VERTXT    "updated some data functions for theia"
+#define     P_VERNUM    "1.3l"
+#define     P_VERTXT    "minor debugging changes to help tracing theia"
 /*········· ··········· ´·····························´········································*/
 #define     P_PRIORITY  "direct, simple, brief, vigorous, and lucid (h.w. fowler)"
 #define     P_PRINCIPAL "[grow a set] and build your wings on the way down (r. bradbury)"
@@ -214,7 +214,7 @@ char        yexec_proc__eterm       (int a_rpid, char a_unit, int *r_uid, char r
 char        yEXEC_proc_eterm        (int a_rpid, int *r_uid, char r_home [LEN_PATH], char r_pwd [LEN_PATH], char *r_cabbr, char r_cname [LEN_TERSE], char *r_stype, char r_shex [LEN_TERSE], char *r_rows, char *r_cols);
 char        yEXEC_find_my_eterm     (int a_rpid, int *a_eterm);
 char        yexec_find_child        (int a_rpid, char a_pubname [LEN_TITLE], char a_cmdline [LEN_RECD], char a_state, int a_ppid);
-char        yEXEC_find_eterm_use    (int a_rpid, char *r_lvl, int *r_lowest, char r_pubname [LEN_TITLE], char r_cmdline [LEN_RECD]);
+char        yEXEC_find_eterm_use    (int a_rpid, char *r_lvl, int *r_upid, char r_pubname [LEN_TITLE], char r_cmdline [LEN_RECD], int *r_bash);
 /*········´ ´·············walking·´ ´·········································*/
 char        yexec_data__open        (void);
 char        yexec_data__close       (void);
